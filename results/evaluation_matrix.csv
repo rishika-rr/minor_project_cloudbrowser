@@ -1,0 +1,6 @@
+provider,provider_ms_L1,success_rate,connect_ms,cdp_rtt_ms,success_rate_maxlevel,slowdown_maxlevel,stability_iqr_ratio,integration_overhead,stealth_flags,provider_ms_L1_score,success_rate_score,connect_ms_score,cdp_rtt_ms_score,success_rate_maxlevel_score,slowdown_maxlevel_score,stability_iqr_ratio_score,integration_overhead_score,stealth_flags_score,weighted_score,browser_minutes,registrations,rank1_pct_perturbed,mean_rank_perturbed,rank1_pct_uniform,mean_rank_uniform,rank
+browserbase,40167,0.833,4430,309,0.692,0.95,0.101,39,0,0.481,0.639,0.235,0.982,0.538,0.0,0.917,0.207,1.0,55.6,14.0,24,38.6,1.87,27.8,2.11,1
+browserless,41543,0.68,3505,308,0.429,0.76,0.21,16,3,0.333,0.307,1.0,1.0,0.144,1.0,0.615,1.0,0.0,52.3,10.7,25,31.2,2.38,48.8,1.96,2
+hyperbrowser,35318,0.538,4272,311,0.333,0.87,0.071,45,1,1.0,0.0,0.366,0.946,0.0,0.421,1.0,0.0,0.667,49.0,8.1,26,13.4,2.84,10.6,2.86,3
+steel,44654,1.0,4714,364,1.0,0.83,0.432,39,0,0.0,1.0,0.0,0.0,1.0,0.632,0.0,0.207,1.0,47.4,16.9,27,16.6,2.92,12.8,3.07,4
+local,3043,1.0,169,2,1.0,1.02,0.454,,5,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,,2.8,23,,,,,control

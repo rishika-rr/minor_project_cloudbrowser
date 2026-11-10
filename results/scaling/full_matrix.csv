@@ -1,0 +1,71 @@
+category,metric,unit,better,steel,local,best_cloud
+Speed (concurrency 1),"Registration time, provider-attributable - median",ms,lower,64478,3612,tie
+Speed (concurrency 1),Connect (session API + CDP attach) - median,ms,lower,5535,242,tie
+Speed (concurrency 1),  Session API call - median,ms,lower,662,,tie
+Speed (concurrency 1),  CDP attach - median,ms,lower,3664,119,tie
+Speed (concurrency 1),Load sign-up form - median,ms,lower,12483,1095,tie
+Speed (concurrency 1),  Sign-up page TTFB - median,ms,lower,204,98,tie
+Speed (concurrency 1),Fill + submit form (excl. form hold) - median,ms,lower,24373,860,tie
+Speed (concurrency 1),Confirm email + log in - median,ms,lower,21304,1570,tie
+Speed (concurrency 1),Release / close session - median,ms,lower,1458,117,tie
+Speed (concurrency 1),Registration time - p95,ms,lower,65028,4067,tie
+Speed (concurrency 1),Registration time - min,ms,lower,63929,3446,tie
+Speed (concurrency 1),Registration time - max,ms,lower,65028,4067,tie
+Speed (concurrency 1),Total incl. mail + form hold - median,ms,info,66362,7688,
+Speed (concurrency 1),Mail delivery wait (server-side) - median,ms,info,426,352,
+Speed (concurrency 1),Samples (successful registrations),n,info,2,3,
+Reliability,Registrations attempted (all levels),n,info,57,75,
+Reliability,Success rate - all levels,ratio,higher,0.351,0.973,tie
+Reliability,Success rate - concurrency 1,ratio,higher,0.667,1.0,tie
+Reliability,Success rate - concurrency 2,ratio,higher,,,
+Reliability,Success rate - concurrency 4,ratio,higher,,,
+Reliability,Connect refusals (all levels),n,lower,1,0,tie
+Reliability,Failures in other phases,n,lower,36,2,tie
+Reliability,Unexpected disconnects,n,lower,10,0,tie
+Reliability,Probe session failures,n,lower,1,0,tie
+Reliability,Failure reasons,,info,connect:1; confirm_login:24; fill_submit:6; load_form:6,mail_wait:2,
+Concurrency,Slowdown vs concurrency 1 - at 2,x,lower,,,
+Concurrency,Slowdown vs concurrency 1 - at 4,x,lower,,,
+Concurrency,Throughput - at 1,reg/min,higher,0.9,7.8,tie
+Concurrency,Throughput - at 2,reg/min,higher,,,
+Concurrency,Throughput - at 4,reg/min,higher,,,
+Concurrency,Max parallel sessions observed without refusal,n,higher,0,1,tie
+Stability,Registration time IQR / median (concurrency 1),ratio,lower,0.017,0.172,tie
+Stability,Registration time coefficient of variation (concurrency 1),ratio,lower,0.012,0.087,tie
+Stability,p95 / median registration time (all levels),x,lower,1.32,3.62,tie
+Stability,Connect time p95 (all levels),ms,lower,10936,1443,tie
+Network,Script<->browser CDP round-trip - median,ms,lower,408,2,tie
+Network,Script<->browser CDP round-trip - p95,ms,lower,816,10,tie
+Network,Static page TTFB (browser->server) - median,ms,lower,198,171,tie
+Network,Static page DOMContentLoaded - median,ms,lower,632,446,tie
+Network,"Static page load, script-observed - median",ms,lower,5584,449,tie
+Network,Egress country,,info,US,IN,
+Network,Egress network (ASN),,info,AS60068 Datacamp Limited,AS9829 National Internet Backbone,
+Network,Distinct egress IPs across probes,n,info,2,1,
+Network,Probe sessions,n,info,2,3,
+Fingerprint,Automation tells (count),n,lower,0,5,tie
+Fingerprint,Tells,,info,none,"webdriver,headless_ua,software_gpu,no_plugins,no_window_chrome",
+Fingerprint,navigator.webdriver,,info,False,True,
+Fingerprint,Headless user agent,,info,False,True,
+Fingerprint,WebGL renderer,,info,WebKit WebGL,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+Fingerprint,Platform,,info,Linux x86_64,Win32,
+Fingerprint,CPU cores,,info,16,20,
+Fingerprint,Device memory (GB),,info,8,16,
+Fingerprint,Plugins,,info,5,0,
+Fingerprint,Languages,,info,"en-US,en",en-GB,
+Fingerprint,Timezone,,info,America/New_York,Asia/Calcutta,
+Fingerprint,Screen,,info,1280x800,1280x800,
+Fingerprint,Window,,info,1280x800,1280x800,
+Fingerprint,User agent,,info,"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+Integration,SDK,,info,steel-sdk,playwright (built-in),
+Integration,Adapter lines of code,LOC,lower,14,,tie
+Integration,Setup steps,n,lower,3,,tie
+Integration,Provider-specific workarounds,n,lower,1,,tie
+Integration,Free tier (as documented),,info,"$30 one-time credit, 10 concurrent, 15 min sessions",,
+Cost,Browser-minutes used (registrations),min,info,73.1,24.7,
+Cost,Browser-minutes used (probes),min,info,1.3,0.1,
+Cost,Browser-seconds per successful registration,s,lower,219.3,20.3,tie
+Overall,Weighted score (/100),,higher,100.0,,tie
+Overall,Rank,,info,1,control,
+Overall,Rank 1 % (weights perturbed),%,higher,100.0,,tie
+Overall,Rank 1 % (any weights),%,higher,100.0,,tie

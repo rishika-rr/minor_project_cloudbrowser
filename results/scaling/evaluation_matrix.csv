@@ -1,0 +1,3 @@
+provider,provider_ms_L1,success_rate,connect_ms,cdp_rtt_ms,success_rate_maxlevel,slowdown_maxlevel,stability_iqr_ratio,integration_overhead,stealth_flags,provider_ms_L1_score,success_rate_score,connect_ms_score,cdp_rtt_ms_score,success_rate_maxlevel_score,slowdown_maxlevel_score,stability_iqr_ratio_score,integration_overhead_score,stealth_flags_score,weighted_score,browser_minutes,registrations,rank1_pct_perturbed,mean_rank_perturbed,rank1_pct_uniform,mean_rank_uniform,rank
+steel,64478,0.351,7320,408,0.233,1.21,1.017,39,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,100.0,73.1,57,100.0,1.0,100.0,1.0,1
+local,3612,0.973,1045,2,0.958,2.98,0.172,,5,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0,,24.7,75,,,,,control

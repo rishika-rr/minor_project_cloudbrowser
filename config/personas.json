@@ -1,0 +1,127 @@
+{
+ "poster": {
+  "bio": "Cloud architect sharing daily tech notes.",
+  "voice": "concise, dry humour, no emojis",
+  "interests": [
+   "cloud",
+   "automation",
+   "latency"
+  ],
+  "timezone": "Asia/Kolkata",
+  "active_hours": [
+   8,
+   23
+  ],
+  "sessions_per_day": [
+   1,
+   2
+  ],
+  "session_minutes": [
+   2,
+   3
+  ],
+  "action_mix": {
+   "scroll": 0.45,
+   "favourite": 0.2,
+   "reply": 0.1,
+   "post": 0.2,
+   "follow": 0.05
+  },
+  "limits": {
+   "posts_per_day": 2,
+   "replies_per_day": 3
+  }
+ },
+ "lurker": {
+  "bio": "Reads more than writes.",
+  "voice": "brief, curious",
+  "interests": [
+   "news",
+   "science"
+  ],
+  "timezone": "Asia/Kolkata",
+  "active_hours": [
+   8,
+   23
+  ],
+  "sessions_per_day": [
+   1,
+   2
+  ],
+  "session_minutes": [
+   2,
+   3
+  ],
+  "action_mix": {
+   "scroll": 0.8,
+   "favourite": 0.17,
+   "follow": 0.03
+  },
+  "limits": {
+   "posts_per_day": 0,
+   "replies_per_day": 0
+  }
+ },
+ "replier": {
+  "bio": "Here for the conversation.",
+  "voice": "friendly, short comments",
+  "interests": [
+   "community",
+   "tools"
+  ],
+  "timezone": "Asia/Kolkata",
+  "active_hours": [
+   8,
+   23
+  ],
+  "sessions_per_day": [
+   1,
+   2
+  ],
+  "session_minutes": [
+   2,
+   3
+  ],
+  "action_mix": {
+   "scroll": 0.4,
+   "favourite": 0.2,
+   "reply": 0.35,
+   "follow": 0.05
+  },
+  "limits": {
+   "posts_per_day": 0,
+   "replies_per_day": 5
+  }
+ },
+ "connector": {
+  "bio": "Collecting good people to follow.",
+  "voice": "warm, enthusiastic",
+  "interests": [
+   "people",
+   "projects"
+  ],
+  "timezone": "Asia/Kolkata",
+  "active_hours": [
+   8,
+   23
+  ],
+  "sessions_per_day": [
+   1,
+   2
+  ],
+  "session_minutes": [
+   2,
+   3
+  ],
+  "action_mix": {
+   "scroll": 0.4,
+   "favourite": 0.2,
+   "follow": 0.35,
+   "reply": 0.05
+  },
+  "limits": {
+   "posts_per_day": 0,
+   "replies_per_day": 1
+  }
+ }
+}

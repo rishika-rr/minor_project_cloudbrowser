@@ -1,0 +1,58 @@
+{
+ "browserless_poster": {
+  "provider": "browserless",
+  "archetype": "poster",
+  "username": "bro_poster",
+  "email": "bro.poster@example.com",
+  "password": "CHANGE_ME"
+ },
+ "browserless_lurker": {
+  "provider": "browserless",
+  "archetype": "lurker",
+  "username": "bro_lurker",
+  "email": "bro.lurker@example.com",
+  "password": "CHANGE_ME"
+ },
+ "browserless_replier": {
+  "provider": "browserless",
+  "archetype": "replier",
+  "username": "bro_replier",
+  "email": "bro.replier@example.com",
+  "password": "CHANGE_ME"
+ },
+ "browserless_connector": {
+  "provider": "browserless",
+  "archetype": "connector",
+  "username": "bro_connector",
+  "email": "bro.connector@example.com",
+  "password": "CHANGE_ME"
+ },
+ "local_poster": {
+  "provider": "local",
+  "archetype": "poster",
+  "username": "loc_poster",
+  "email": "loc.poster@example.com",
+  "password": "CHANGE_ME"
+ },
+ "local_lurker": {
+  "provider": "local",
+  "archetype": "lurker",
+  "username": "loc_lurker",
+  "email": "loc.lurker@example.com",
+  "password": "CHANGE_ME"
+ },
+ "local_replier": {
+  "provider": "local",
+  "archetype": "replier",
+  "username": "loc_replier",
+  "email": "loc.replier@example.com",
+  "password": "CHANGE_ME"
+ },
+ "local_connector": {
+  "provider": "local",
+  "archetype": "connector",
+  "username": "loc_connector",
+  "email": "loc.connector@example.com",
+  "password": "CHANGE_ME"
+ }
+}

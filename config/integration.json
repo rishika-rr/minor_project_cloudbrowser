@@ -1,0 +1,7 @@
+{
+  "_note": "Integration overhead, recorded by hand (adapter lines of code are counted automatically from providers.py). Edit the numbers to match your own experience. setup_steps = account signup, token, SDK install, env vars, etc. workarounds = provider-specific code beyond the generic adapter. minutes_to_first_session = from signup to first working check_providers run.",
+  "browserless":  {"sdk": "none (raw CDP URL)", "setup_steps": 2, "workarounds": 0, "minutes_to_first_session": null, "free_tier": "1,000 units/month (30 s each), 2 concurrent, 60 s session cap"},
+  "browserbase":  {"sdk": "browserbase",        "setup_steps": 3, "workarounds": 1, "minutes_to_first_session": null, "free_tier": "1 browser-hour, 1-3 concurrent, 15 min sessions"},
+  "steel":        {"sdk": "steel-sdk",          "setup_steps": 3, "workarounds": 1, "minutes_to_first_session": null, "free_tier": "$30 one-time credit, 10 concurrent, 15 min sessions"},
+  "hyperbrowser": {"sdk": "hyperbrowser",       "setup_steps": 3, "workarounds": 1, "minutes_to_first_session": null, "free_tier": "3,000-5,000 credits, 1-5 concurrent (check dashboard)"}
+}

@@ -1,0 +1,39 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+env/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+tempCodeRunnerFile.py
+
+# Local browser profiles and session data
+browser_data/
+user_data/
+profiles/
+
+# Project secrets and data (raw logs are the dataset: back them up, don't commit)
+*.pem
+config/accounts.json
+state/
+memory/
+logs/
+shots/
+# results/ is committed: derived tables only, rebuilt from logs (tokens redacted)
+server/background_tokens.txt
+server/seed_done.json

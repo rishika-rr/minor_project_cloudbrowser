@@ -1,0 +1,20 @@
+provider,mode,concurrency,attempted,succeeded,success_rate,connect_ms_median,connect_ms_p95,create_ms_median,cdp_ms_median,load_form_ms_median,signup_ttfb_ms_median,fill_submit_ms_median,confirm_login_ms_median,release_ms_median,provider_ms_median,provider_ms_p95,mail_wait_ms_median,level_wall_ms_median,throughput_per_min_median,unexpected_disconnects,browser_minutes,failed_phases,sample_error
+local,plain,1,5,5,1.0,134,304,0,64,579,94,641,1639,119,3043,3740,439,7012,8.24,0,0.6,,
+local,plain,2,6,6,1.0,146,175,0,73,703,110,584,1397,102,3260,3681,442,7152,15.75,0,0.7,,
+local,plain,4,12,12,1.0,198,260,0,108,800,106,792,1417,229,3098,5075,598,7338,29.36,0,1.5,,
+browserbase,plain,1,5,5,1.0,4696,5657,1181,2590,7565,224,16217,10469,1350,40167,57505,456,42033,1.36,0,3.7,,
+browserbase,plain,2,6,6,1.0,4861,5331,1210,2582,6742,225,16362,10974,1370,39961,43780,400,41226,2.67,0,4.0,,
+browserbase,plain,4,13,9,0.692,4066,4465,1095,2084,6436,226,15964,10812,1324,38122,43367,357,40550,4.08,0,6.4,connect:4,"RateLimitError: Error code: 429 - {'statusCode': 429, 'error': 'Too Many Requests', 'message': ""You've exceeded your max concurrent sessions limit (limit 3, currently 3). Please contact support to increase your limit"
+browserless,plain,1,5,5,1.0,3303,3939,0,2402,7075,236,16639,12741,305,41543,47788,384,39628,1.36,0,3.4,,
+browserless,plain,2,6,6,1.0,3578,3886,0,2690,6110,247,15928,6874,290,32703,43197,396,33402,3.15,0,3.6,,
+browserless,plain,4,14,6,0.429,3520,4570,0,2637,6204,233,14496,7242,302,31706,46273,374,32365,3.04,0,3.7,connect:8,"Error: BrowserType.connect_over_cdp: WebSocket error: wss://production-sfo.browserless.io/ 429 Too Many Requests
+<html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Re"
+hyperbrowser,plain,1,5,5,1.0,4245,4566,532,2650,7426,229,17770,6174,821,35318,39764,459,36184,1.59,0,3.1,,
+hyperbrowser,plain,2,6,4,0.667,4148,4580,747,2403,6044,211,16743,5277,782,32024,35473,326,33351,1.65,0,2.2,connect:2,HyperbrowserError: Maximum number of active sessions (1) reached. Please close some sessions before creating new ones. - Status: 429 - Caused by HTTPStatusError: Client error '429 Too Many Requests' for url 'https://api
+hyperbrowser,plain,4,15,5,0.333,4298,4739,941,2357,5779,227,14599,5599,790,30893,34385,339,32273,2.69,0,2.8,connect:10,HyperbrowserError: Maximum number of active sessions (1) reached. Please close some sessions before creating new ones. - Status: 429 - Caused by HTTPStatusError: Client error '429 Too Many Requests' for url 'https://api
+steel,plain,1,5,5,1.0,4951,9999,658,3119,7656,210,16753,9571,1358,44654,58790,359,40392,1.2,0,3.7,,
+steel,plain,2,6,6,1.0,4996,5907,770,3254,6093,211,16044,7346,1313,34640,41130,356,36802,2.96,0,3.6,,
+steel,plain,4,16,16,1.0,4560,5059,704,2720,6348,204,16300,9458,1184,37266,39785,428,42038,5.71,0,9.7,,

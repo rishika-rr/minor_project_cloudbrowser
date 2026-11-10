@@ -1,0 +1,12 @@
+provider,mode,concurrency,attempted,succeeded,success_rate,connect_ms_median,connect_ms_p95,create_ms_median,cdp_ms_median,load_form_ms_median,signup_ttfb_ms_median,fill_submit_ms_median,confirm_login_ms_median,release_ms_median,provider_ms_median,provider_ms_p95,mail_wait_ms_median,level_wall_ms_median,throughput_per_min_median,unexpected_disconnects,browser_minutes,failed_phases,sample_error
+local,plain,1,3,3,1.0,242,270,0,119,1095,98,860,1570,117,3612,4067,352,7692,7.8,0,0.4,,
+local,plain,8,24,24,1.0,634,835,0,331,1414,134,1077,2965,780,7312,8021,654,12318,38.97,0,4.3,,
+local,plain,16,48,46,0.958,1228,1447,0,833,1952,152,2601,4896,358,10771,31281,473,35186,27.28,0,20.0,mail_wait:2,TimeoutError: no confirmation email for bm_loc_ef7510cd0@gmail.com within 120s
+steel,plain,1,3,2,0.667,5535,6133,662,3664,12483,204,24373,21304,1458,64478,65028,426,65836,0.9,0,2.2,connect:1,"RateLimitError: Error code: 429 - {'error': 'Too Many Requests', 'code': 'concurrency_limit_reached', 'message': 'Concurrent session limit reached for your launch plan (10 of 10 sessions running). Release a running s"
+steel,plain,8,24,11,0.458,7086,9671,1865,3670,13715,201,26867,37826,2308,84279,113113,500,118526,2.02,0,33.2,confirm_login:11; fill_submit:2,"Error: Page.goto: net::ERR_ABORTED at https://mastodon.centralindia.cloudapp.azure.com/auth/confirmation?confirmation_token=REDACTED
+Call log:
+  - navigating to ""https://mastodon.centralindia.clo"
+steel,plain,10,30,7,0.233,8296,11905,2396,3894,12534,208,25264,29196,1458,78270,98692,509,115585,0.52,10,37.6,fill_submit:4; load_form:6; confirm_login:13,"TargetClosedError: Locator.fill: Target page, context or browser has been closed
+Call log:
+  - waiting for locator(""input[name=\""user[password_confirmation]\""]"")
+"
