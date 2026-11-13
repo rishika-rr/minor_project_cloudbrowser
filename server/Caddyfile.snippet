@@ -1,0 +1,19 @@
+	# --- cbtestbed detection stack -------------------------------------------------------------
+	# Paste INSIDE the Mastodon site block, above the Mastodon reverse_proxy / final handle.
+	# handle blocks are terminal, so these paths never reach Mastodon.
+
+	# Probe page (BotD + headless checks), served from disk.
+	handle_path /_probe/* {
+		root * /var/www/cbprobe
+		header Cache-Control "no-store"
+		file_server
+	}
+
+	# Collector for probe results and input-timing telemetry (python3 stdlib, 127.0.0.1:8091).
+	handle /_collect/* {
+		request_body {
+			max_size 256KB
+		}
+		reverse_proxy 127.0.0.1:8091
+	}
+	# ---------------------------------------------------------------------------------------------

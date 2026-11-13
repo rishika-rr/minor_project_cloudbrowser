@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Testbed browser check</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem; color: #1b2230; background: #f7f8fa; }
+  pre { background: #eef1f6; padding: 1rem; border-radius: 4px; overflow-x: auto; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Testbed browser check</h1>
+<p>This page is part of a university research testbed. It checks how this browser looks to bot-detection tools. It records browser properties only, never what you type.</p>
+<p id="status">Running checks…</p>
+<pre id="out"></pre>
+<script type="module">
+// Self-hosted copy of BotD 2.0.0 (MIT). monitoring:false disables its only network call (to openfpcdn.io).
+import { load } from "./botd.esm.js";
+
+const params = new URLSearchParams(location.search);
+const subject = params.get("a") || "unknown";      // agent id for bots; volunteers' links carry their alias
+
+function webglRenderer() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl");
+    if (!gl) return "none";
+    const d = gl.getExtension("WEBGL_debug_renderer_info");
+    return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : "masked";
+  } catch (e) { return "error"; }
+}
+
+async function notificationMismatch() {
+  // Classic headless tell: Notification.permission "denied" while the permissions API reports "prompt".
+  try {
+    if (!("Notification" in window) || !navigator.permissions) return null;
+    const st = await navigator.permissions.query({ name: "notifications" });
+    return Notification.permission === "denied" && st.state === "prompt";
+  } catch (e) { return null; }
+}
+
+async function ownChecks() {
+  const ua = navigator.userAgent;
+  const brands = (navigator.userAgentData && navigator.userAgentData.brands || []).map(b => b.brand).join(",");
+  const gl = webglRenderer();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const c = {
+    webdriver: navigator.webdriver === true,
+    headless_ua: /Headless/i.test(ua) || /Headless/i.test(brands),
+    software_gpu: /swiftshader|llvmpipe|software/i.test(gl) || gl === "none",
+    no_plugins: navigator.plugins.length === 0,
+    no_window_chrome: typeof window.chrome === "undefined",
+    no_languages: !navigator.languages || navigator.languages.length === 0,
+    zero_outer_size: window.outerWidth === 0 || window.outerHeight === 0,
+    notification_mismatch: await notificationMismatch(),
+  };
+  return {
+    checks: c,
+    tells: Object.entries(c).filter(([, v]) => v === true).map(([k]) => k),
+    props: {
+      user_agent: ua, brands, platform: navigator.platform, cpu: navigator.hardwareConcurrency,
+      memory_gb: navigator.deviceMemory || null, languages: (navigator.languages || []).join(","),
+      timezone: tz, utc_offset_min: -new Date().getTimezoneOffset(), webgl: gl,
+      screen: screen.width + "x" + screen.height, window: innerWidth + "x" + innerHeight,
+      outer: outerWidth + "x" + outerHeight, touch_points: navigator.maxTouchPoints || 0,
+    },
+  };
+}
+
+async function run() {
+  const t0 = performance.now();
+  let botd = { bot: null, kind: null, error: null };
+  try {
+    const detector = await load({ monitoring: false });
+    const r = detector.detect();
+    botd = { bot: r.bot, kind: r.bot ? r.botKind : null, error: null };
+  } catch (e) { botd.error = String(e).slice(0, 200); }
+  const own = await ownChecks();
+  const result = { subject, botd, ...own, ms: Math.round(performance.now() - t0), page_ts: Date.now() };
+  window.__probe = result;                         // read by the agent harness via page.evaluate
+  document.getElementById("status").textContent =
+    botd.bot === true ? "BotD: automation detected (" + botd.kind + ")" :
+    botd.bot === false ? "BotD: no automation detected" : "BotD: check failed";
+  document.getElementById("out").textContent = JSON.stringify(result, null, 2);
+  try {
+    await fetch("/_collect/probe", { method: "POST", headers: { "Content-Type": "application/json" },
+                                     body: JSON.stringify(result), keepalive: true });
+  } catch (e) { /* collector optional: the agent still reads window.__probe */ }
+}
+run();
+</script>
+</body>
+</html>

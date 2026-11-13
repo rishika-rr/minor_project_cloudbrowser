@@ -142,8 +142,10 @@ def choose_action(persona, mem, today):
     return random.choices(names, weights)[0]
 
 
-COMPOSE = lambda page: page.get_by_placeholder(re.compile(r"on your mind|start typing|reply", re.I)).last
-POST_BTN = lambda page: page.get_by_role("button", name=re.compile(r"^(Post|Publish|Reply)$", re.I)).last
+# Scoped to the compose form: feed posts also have buttons named "Reply", and an unscoped
+# selector clicked one of those instead of submitting (found 2026-11-12).
+COMPOSE = lambda page: page.locator(".compose-form textarea").first
+POST_BTN = lambda page: page.locator(".compose-form button[type='submit']").first
 
 async def timed_goto(page, url, log):
     t = time.time()

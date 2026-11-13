@@ -1,0 +1,19 @@
+[Unit]
+Description=cbtestbed detection collector (probe results + input telemetry)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/cbtestbed/collector.py --port 8091 --dir /var/lib/cbtestbed
+Restart=on-failure
+User=caddy
+Group=caddy
+# The VM also runs Mastodon on 2 vCPUs: keep this service small and low-priority.
+Nice=10
+CPUQuota=10%
+MemoryMax=64M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/cbtestbed
+
+[Install]
+WantedBy=multi-user.target

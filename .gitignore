@@ -30,6 +30,7 @@ profiles/
 # Project secrets and data (raw logs are the dataset: back them up, don't commit)
 *.pem
 config/accounts.json
+config/agents.json
 state/
 memory/
 logs/
@@ -37,3 +38,6 @@ shots/
 # results/ is committed: derived tables only, rebuilt from logs (tokens redacted)
 server/background_tokens.txt
 server/seed_done.json
+
+# Workload B data: server exports (contain IPs) and the offline ASN table (8 MB, re-downloadable)
+data/

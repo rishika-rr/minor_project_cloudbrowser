@@ -1,0 +1,6 @@
+# CrowdSec acquisition: read Caddy's JSON access log. DETECT-ONLY: no bouncer is installed, so
+# CrowdSec raises alerts (and records decisions) but never blocks a request.
+filenames:
+  - /var/log/caddy/access.log
+labels:
+  type: caddy
