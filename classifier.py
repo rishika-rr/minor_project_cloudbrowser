@@ -194,7 +194,9 @@ def subjects():
     ap, vp = ROOT / "config" / "agents.json", ROOT / "config" / "volunteers.json"
     if ap.exists():
         for aid, a in json.loads(ap.read_text(encoding="utf-8")).items():
-            s[a["username"]] = {"subject": aid, "group": a["provider"], "label": a["mode"]}
+            # agents in mode "human" are HUMANIZED BOTS: label them so they can never be mistaken for people
+            s[a["username"]] = {"subject": aid, "group": a["provider"],
+                                "label": "humanized" if a["mode"] == "human" else a["mode"]}
     if vp.exists():
         for user, alias in json.loads(vp.read_text(encoding="utf-8")).items():
             s[user] = {"subject": alias, "group": "volunteer", "label": "human"}
@@ -433,7 +435,7 @@ def score(day_from, day_to=None, since_ms=None):
         s = model.predict_proba(X)[:, 1] if len(ours) else np.array([])
         groups = {}
         for r, v in zip(ours, s):
-            groups.setdefault((r["group"] if r["label"] != "human" else "volunteer", r["label"]), []).append(v > m["threshold"])
+            groups.setdefault((r["group"], r["label"]), []).append(v > m["threshold"])
             out_rows.append({"model": kind, "subject": r["subject"], "group": r["group"], "label": r["label"],
                              "day": r["day"], "score": round(float(v), 4), "flagged": int(v > m["threshold"])})
         lines += [f"## {kind} model", "", "| Group | Mode | Windows | Flagged as bot |", "|---|---|---|---|"]

@@ -25,18 +25,53 @@ A subject-day is flagged when any rule fires; a subject is detected after 2 flag
 
 | Group | Mode | Subjects | Flagged-day rate | Browser | Network | Behaviour | Detected | Mean survival (days) |
 |---|---|---|---|---|---|---|---|---|
-| browserbase | naive | 1 | 1.0 | 0.0 | 1.0 | 1.0 | 1 | 2 |
-| browserless | naive | 1 | 1.0 | 1.0 | 1.0 | 1.0 | 1 | 2 |
-| hyperbrowser | naive | 1 | 1.0 | 1.0 | 1.0 | 1.0 | 1 | 2 |
-| local | naive | 1 | 1.0 | 1.0 | 1.0 | 1.0 | 1 | 2 |
-| steel | naive | 1 | 1.0 | 0.875 | 0.375 | 1.0 | 1 | 2 |
+| browserbase | human | 2 | 1.0 | 0.0 | 1.0 | 0.0 | 0 | 1 |
+| browserbase | naive | 2 | 1.0 | 0.0 | 1.0 | 1.0 | 0 | 1 |
+| browserless | human | 2 | 1.0 | 1.0 | 1.0 | 0.0 | 0 | 1 |
+| browserless | naive | 2 | 1.0 | 1.0 | 1.0 | 1.0 | 0 | 1 |
+| human | human_baseline | 4 | 1.0 | 0.0 | 0.25 | 0.75 | 0 | 1 |
+| hyperbrowser | human | 2 | 1.0 | 1.0 | 1.0 | 0.0 | 0 | 1 |
+| hyperbrowser | naive | 2 | 1.0 | 1.0 | 1.0 | 1.0 | 0 | 1 |
+| local | human | 2 | 1.0 | 1.0 | 1.0 | 0.0 | 0 | 1 |
+| local | naive | 2 | 1.0 | 1.0 | 1.0 | 1.0 | 0 | 1 |
+| steel | human | 2 | 1.0 | 1.0 | 0.5 | 0.0 | 0 | 1 |
+| steel | naive | 2 | 1.0 | 1.0 | 1.0 | 1.0 | 0 | 1 |
+
+## Evasion uplift (naive minus humanized flagged-day rate)
+
+| Provider | Naive | Humanized | Uplift |
+|---|---|---|---|
+| browserbase | 1.0 | 1.0 | 0.0 |
+| browserless | 1.0 | 1.0 | 0.0 |
+| hyperbrowser | 1.0 | 1.0 | 0.0 |
+| local | 1.0 | 1.0 | 0.0 |
+| steel | 1.0 | 1.0 | 0.0 |
 
 ## Subjects
 
 | Subject | Group | Mode | Days | Flagged days | Rules seen | Detected | Survival |
 |---|---|---|---|---|---|---|---|
-| browserbase_naive | browserbase | naive | 8 | 8 | B2,B3,B4,N1 | yes | 2 |
-| browserless_naive | browserless | naive | 8 | 8 | B2,B3,B4,F1,F2,F3,F4,N1 | yes | 2 |
-| hyperbrowser_naive | hyperbrowser | naive | 8 | 8 | B2,B3,B4,F3,F4,N1 | yes | 2 |
-| local_naive | local | naive | 8 | 8 | B1,B3,B4,F1,F2,F3,F4,N1 | yes | 2 |
-| steel_naive | steel | naive | 8 | 8 | B2,B3,B4,F4,N1 | yes | 2 |
+| V1 | human | human_baseline | 1 | 1 | B5 | no | 1 |
+| V2 | human | human_baseline | 1 | 1 | B1,B5 | no | 1 |
+| V3 | human | human_baseline | 1 | 1 | N1 | no | 1 |
+| V4 | human | human_baseline | 1 | 1 | B1 | no | 1 |
+| browserbase_human | browserbase | human | 1 | 1 | N1 | no | 1 |
+| browserbase_human2 | browserbase | human | 1 | 1 | N1 | no | 1 |
+| browserbase_naive | browserbase | naive | 1 | 1 | B4,B5,N1 | no | 1 |
+| browserbase_naive2 | browserbase | naive | 1 | 1 | B4,B5,N1 | no | 1 |
+| browserless_human | browserless | human | 1 | 1 | F1,F2,F3,F4,N1 | no | 1 |
+| browserless_human2 | browserless | human | 1 | 1 | F1,F2,F3,F4,N1 | no | 1 |
+| browserless_naive | browserless | naive | 1 | 1 | B4,B5,F1,F2,F3,F4,N1 | no | 1 |
+| browserless_naive2 | browserless | naive | 1 | 1 | B4,B5,F1,F2,F3,F4,N1 | no | 1 |
+| hyperbrowser_human | hyperbrowser | human | 1 | 1 | F3,F4,N1,N3 | no | 1 |
+| hyperbrowser_human2 | hyperbrowser | human | 1 | 1 | F3,F4,N1 | no | 1 |
+| hyperbrowser_naive | hyperbrowser | naive | 1 | 1 | B4,B5,F3,F4,N1,N3 | no | 1 |
+| hyperbrowser_naive2 | hyperbrowser | naive | 1 | 1 | B4,B5,F3,F4,N1,N3 | no | 1 |
+| local_human | local | human | 1 | 1 | F1,F2,F3,F4,N1,N3 | no | 1 |
+| local_human2 | local | human | 1 | 1 | F1,F2,F3,F4,N1,N3 | no | 1 |
+| local_naive | local | naive | 1 | 1 | B1,B4,B5,F1,F2,F3,F4,N1,N3 | no | 1 |
+| local_naive2 | local | naive | 1 | 1 | B1,B4,B5,F1,F2,F3,F4,N1,N3 | no | 1 |
+| steel_human | steel | human | 1 | 1 | F4,N1 | no | 1 |
+| steel_human2 | steel | human | 1 | 1 | F4 | no | 1 |
+| steel_naive | steel | naive | 1 | 1 | B4,F4,N1 | no | 1 |
+| steel_naive2 | steel | naive | 1 | 1 | B4,B5,F4,N1 | no | 1 |
