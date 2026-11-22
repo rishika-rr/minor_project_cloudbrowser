@@ -41,3 +41,6 @@ server/seed_done.json
 
 # Workload B data: server exports (contain IPs) and the offline ASN table (8 MB, re-downloadable)
 data/
+
+config/volunteers.json
+config/volunteer_logins.json

@@ -1,0 +1,6 @@
+subject,group,mode,days_observed,days_flagged,days_browser,days_network,days_behaviour,detected,survival_days,rules_seen
+browserbase_naive,browserbase,naive,8,8,0,8,8,1,2,"B2,B3,B4,N1"
+browserless_naive,browserless,naive,8,8,8,8,8,1,2,"B2,B3,B4,F1,F2,F3,F4,N1"
+hyperbrowser_naive,hyperbrowser,naive,8,8,8,8,8,1,2,"B2,B3,B4,F3,F4,N1"
+local_naive,local,naive,8,8,8,8,8,1,2,"B1,B3,B4,F1,F2,F3,F4,N1"
+steel_naive,steel,naive,8,8,7,3,8,1,2,"B2,B3,B4,F4,N1"

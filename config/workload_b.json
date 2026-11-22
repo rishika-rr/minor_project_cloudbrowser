@@ -1,27 +1,129 @@
 {
   "_note": "Workload B settings. A day = one activity window; each agent makes a few short visits inside it. A visit = 1+ bursts; a burst = connect, (re)use saved login, act until burst_max_s, save session, disconnect. burst_max_s stays under Browserless's 60 s free-tier session cap and applies to EVERY provider, so the comparison is fair. daily_budget_s caps browser time per agent per day (Browserbase's 1 browser-hour free tier is the tightest budget).",
-  "window_minutes": 90,
-  "daily_budget_s": 150,
+  "window_minutes": 120,
+  "daily_budget_s": 900,
   "burst_max_s": 45,
   "action_reserve_s": 6,
   "action_timeout_ms": 15000,
   "probe_each_visit": true,
-  "provider_concurrency": {"local": 1, "browserless": 2, "steel": 4, "browserbase": 2, "hyperbrowser": 1},
+  "provider_concurrency": {
+    "local": 1,
+    "browserless": 2,
+    "steel": 4,
+    "browserbase": 3,
+    "hyperbrowser": 1
+  },
   "naive": {
     "_note": "A deliberately simple bot: fixed schedule, fixed pauses, instant fill/click, canned text, random targets.",
-    "visits_per_day": 3,
+    "visits_per_day": 20,
     "bursts_per_visit": 1,
     "pause_s": 2.0,
     "scroll_px": 800,
     "scroll_steps": 3,
-    "action_mix": {"scroll": 0.4, "favourite": 0.25, "follow": 0.1, "post": 0.15, "reply": 0.1},
-    "limits": {"post": 2, "reply": 3, "follow": 3, "favourite": 15}
+    "action_mix": {
+      "scroll": 0.4,
+      "favourite": 0.25,
+      "follow": 0.1,
+      "post": 0.15,
+      "reply": 0.1
+    },
+    "limits": {
+      "post": 2,
+      "reply": 3,
+      "follow": 3,
+      "favourite": 15
+    }
   },
   "human": {
-    "_note": "Humanized + LLM mode: built later. Kept here so both modes share one schedule definition.",
-    "visits_per_day": [2, 4],
-    "bursts_per_visit": [1, 3],
-    "burst_gap_s": [20, 90],
-    "limits": {"post": 2, "reply": 3, "follow": 3, "favourite": 15}
-  }
+    "_note": "Humanized mode: per-agent random schedule (seeded by agent+date, reproducible), human-like input, varied text. Same daily budget as naive.",
+    "visits_per_day": [
+      6,
+      8
+    ],
+    "bursts_per_visit": [
+      3,
+      4
+    ],
+    "max_bursts_per_day": 24,
+    "burst_gap_s": [
+      20,
+      90
+    ],
+    "min_visit_spacing_min": 8,
+    "burst_len_s": [
+      30,
+      50
+    ],
+    "dwell_s": {
+      "median": 2.5,
+      "sigma": 0.6,
+      "min": 0.8,
+      "max": 8.0
+    },
+    "action_mix": {
+      "scroll": 0.45,
+      "favourite": 0.25,
+      "follow": 0.05,
+      "post": 0.12,
+      "reply": 0.08,
+      "idle": 0.05
+    },
+    "limits": {
+      "post": 2,
+      "reply": 3,
+      "follow": 3,
+      "favourite": 15
+    },
+    "reply_llm_timeout_s": {
+      "default": 8,
+      "gemini-4-neon": 30
+    },
+    "persona": {
+      "voice": "casual Indian college student who likes tech; mostly lowercase, informal, a bit of slang and the odd Hinglish word, sometimes an emoji or a stretched word (sooo, ikrr), little punctuation",
+      "interests": [
+        "cloud",
+        "automation",
+        "latency",
+        "tools",
+        "everyday"
+      ],
+      "length": {
+        "post": [
+          25,
+          60
+        ],
+        "reply": [
+          8,
+          45
+        ]
+      },
+      "_length_note": "chars, from the volunteers' own posts on 22 Nov (posts 29-56, replies 4-45 after the @mention; one 130-char outlier)"
+    },
+    "models_by_slot": [
+      "gemini-4-neon"
+    ],
+    "write_need_s": 12,
+    "input": "v2: humanize.py sampling config/human_profile.json (fit_profile.py from volunteers)",
+    "burst_max_s": 50,
+    "_v2_note": "v2 (22 Nov, before Test 1): input from humanize.py; texts sized like volunteers' (shorter), so write_need_s 12; Neon replies measured 10-13 s, so reply timeout 30 s while the agent reads; humanized bursts up to 50 s (under Browserless's 60 s cap); naive unchanged at 45 s."
+  },
+  "content": {
+    "_note": "llm: auto = Gemini through the user's proxy (GEMINI_BASE_URL + GEMINI_PROXY_KEY in .env; gemini_require_proxy: never a direct Google call), else Claude if ANTHROPIC_API_KEY is set, else the text bank. Naive agents never use this.",
+    "llm": "auto",
+    "llm_effort": "low",
+    "llm_timeout_s": 75,
+    "max_chars": 160,
+    "llm_provider": "auto",
+    "llm_models": {
+      "gemini": "gemini-4-neon",
+      "anthropic": "claude-opus-5-5"
+    },
+    "gemini_require_proxy": true,
+    "llm_max_output_tokens": 256,
+    "llm_max_calls_per_day": 80,
+    "llm_max_output_tokens_by_model": {
+      "gemini-4-neon": 2048
+    }
+  },
+  "_run_note": "3-day run: 1 browser-hour per cloud browser per day = 2 naive + 2 humanized accounts x ~15 min (daily_budget_s 900) inside a 120-minute evening window."
 }

@@ -1,0 +1,6 @@
+group,mode,subjects,flagged_day_rate,browser_day_rate,network_day_rate,behaviour_day_rate,detected,mean_survival_days
+browserbase,naive,1,1.0,0.0,1.0,1.0,1,2
+browserless,naive,1,1.0,1.0,1.0,1.0,1,2
+hyperbrowser,naive,1,1.0,1.0,1.0,1.0,1,2
+local,naive,1,1.0,1.0,1.0,1.0,1,2
+steel,naive,1,1.0,0.875,0.375,1.0,1,2

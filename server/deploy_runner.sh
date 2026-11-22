@@ -8,6 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 WINDOW_UTC_HOUR="${WINDOW_UTC_HOUR:-14}"     # 14:00 UTC = 19:30 IST start of the daily window
 WINDOW_UTC_MIN="${WINDOW_UTC_MIN:-0}"
+MODES="${MODES:-naive}"                      # MODES="naive human" once humanized mode is deployed
 
 echo "== capacity check"
 MEM_AVAIL=$(free -m | awk '/Mem:/{print $7}'); DISK_FREE=$(df -m / | awk 'NR==2{print $4}')
@@ -28,8 +29,8 @@ test -f .env && test -f config/agents.json || { echo "ABORT: upload .env and con
 # The VM is not on the laptop's network: Mailpit is reached directly, no tunnel needed.
 grep -q "^MAILPIT_URL" .env || echo "MAILPIT_URL=http://127.0.0.1:8025" >> .env
 
-echo "== cron: daily window at ${WINDOW_UTC_HOUR}:$(printf %02d "$WINDOW_UTC_MIN") UTC"
-LINE="$WINDOW_UTC_MIN $WINDOW_UTC_HOUR * * * cd $PWD && nice -n 10 .venv/bin/python workload_b.py day >> logs/workload_b_cron.log 2>&1"
+echo "== cron: modes [$MODES], daily window at ${WINDOW_UTC_HOUR}:$(printf %02d "$WINDOW_UTC_MIN") UTC"
+LINE="$WINDOW_UTC_MIN $WINDOW_UTC_HOUR * * * cd $PWD && nice -n 10 .venv/bin/python workload_b.py day --modes $MODES >> logs/workload_b_cron.log 2>&1"
 # (`|| true`: on a fresh user crontab, `crontab -l` fails, which set -e/pipefail would turn into an empty crontab)
 ( { crontab -l 2>/dev/null || true; } | { grep -v "workload_b.py day" || true; } ; echo "$LINE" ) | crontab -
 crontab -l | grep workload_b

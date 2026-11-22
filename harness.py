@@ -78,8 +78,14 @@ async def human_click(page, locator):
     await page.mouse.up()
 
 
-async def human_type(page, locator, text):
-    await human_click(page, locator)
+async def human_type(page, locator, text, click=True):
+    """click=False: the field already has focus (e.g. a reply box Mastodon pre-fills with "@author " and
+    focuses with the caret at the end); clicking would put the caret at a random spot inside the mention."""
+    if click:
+        await human_click(page, locator)
+    else:
+        await locator.focus()
+        await page.keyboard.press("Control+End")
     for ch in text:
         await page.keyboard.type(ch)
         d = random.gauss(0.11, 0.04)
