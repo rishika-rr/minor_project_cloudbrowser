@@ -4,15 +4,15 @@ What each provider's browser reveals to the website, independent of how the agen
 
 ## Summary
 
-| Provider | Check-ins | BotD says bot (F1) | webdriver / headless UA (F2) | Software GPU (F3) | Timezone vs IP mismatch (F4) | Datacenter IP (N1) | Reported OS | Timezone | IP country | Classifier, Test 1: naive / humanized flagged |
+| Provider | Check-ins | BotD says bot (F1) | webdriver / headless UA (F2) | Software GPU (F3) | Timezone vs IP mismatch (F4) | Datacenter IP (N1) | Reported OS | Timezone | IP country | Classifier: humanized flagged (D1 / D2) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| local | 116 | 100% | 100% | 100% | 100% | 100% | Linux (100%) | UTC (100%) | US (100%) | 100% / 2% |
-| browserless | 114 | 100% | 100% | 100% | 100% | 100% | Linux (100%) | UTC (100%) | US (100%) | 100% / 2% |
-| steel | 116 | 0% | 0% | 0% | 38% | 59% | Linux (100%) | America/New_York (100%) | US (62%), GB (38%) | 100% / 2% |
-| browserbase | 100 | 0% | 0% | 0% | 0% | 100% | Linux (100%) | America/Los_Angeles (100%) | US (100%) | 100% / 2% |
-| hyperbrowser | 115 | 0% | 0% | 100% | 100% | 100% | Linux (100%) | America/Los_Angeles (100%) | GB (100%) | 100% / 0% |
+| local | 170 | 100% | 100% | 100% | 100% | 100% | Linux (100%) | UTC (100%) | US (100%) | 3% / 4% |
+| browserless | 168 | 100% | 100% | 100% | 100% | 100% | Linux (100%) | UTC (100%) | US (100%) | 5% / 7% |
+| steel | 169 | 0% | 0% | 0% | 40% | 59% | Linux (100%) | America/New_York (99%) | US (60%), GB (38%) | 2% / 2% |
+| browserbase | 105 | 0% | 0% | 0% | 0% | 100% | Linux (100%) | America/Los_Angeles (100%) | US (100%) | 2% / 0% * |
+| hyperbrowser | 161 | 0% | 0% | 100% | 100% | 100% | Linux (100%) | America/Los_Angeles (100%) | GB (100%) | 0% / 0% |
 
-Classifier column: frozen behaviour classifier v1 (full model, threshold set so 95% of held-out volunteer windows pass), share of 45-s activity windows flagged as bot in Test 1 (results/classifier/windows.csv). Unlike the other columns it measures behaviour, so naive and humanized agents differ.
+Classifier column: frozen behaviour classifier v1 (full model, threshold set so 95% of held-out volunteer windows pass), share of 45-s humanized-agent windows flagged as bot on each test evening (Day 1 = 22 Nov / Day 2 = 23 Nov). Naive bots were flagged 100% on every provider both days, so only the humanized rate is shown; * = too few windows (Browserbase free-tier 402 on Day 2). This column measures behaviour; the others measure the browser itself and are the same for naive and humanized agents.
 
 Rules: F1 BotD (FingerprintJS) classifies the browser as automated; F2 webdriver flag or "HeadlessChrome" user agent; F3 software-rendered graphics; F4 browser timezone not plausible for the IP's country; N1 IP belongs to a hosting/datacenter network.
 
@@ -20,7 +20,7 @@ Rules: F1 BotD (FingerprintJS) classifies the browser as automated; F2 webdriver
 
 ### local
 
-- Check-ins: 116 (human 13, naive 103), distinct IPs: 1
+- Check-ins: 170 (human 27, naive 143), distinct IPs: 1
 - Automation tells: navigator.webdriver = true 100%, "HeadlessChrome" in user agent 100%, software GPU (SwiftShader / llvmpipe) 100%, no browser plugins 100%, window.chrome missing 100%, notification permission inconsistent 100%
 - Browser build: HeadlessChrome (100%); OS claimed: Linux (100%)
 - Graphics (WebGL): SwiftShader (100%)
@@ -31,7 +31,7 @@ Rules: F1 BotD (FingerprintJS) classifies the browser as automated; F2 webdriver
 
 ### browserless
 
-- Check-ins: 114 (human 12, naive 102), distinct IPs: 93
+- Check-ins: 168 (human 26, naive 142), distinct IPs: 122
 - Automation tells: navigator.webdriver = true 100%, "HeadlessChrome" in user agent 100%, software GPU (SwiftShader / llvmpipe) 100%
 - Browser build: HeadlessChrome (100%); OS claimed: Linux (100%)
 - Graphics (WebGL): SwiftShader (100%)
@@ -42,18 +42,18 @@ Rules: F1 BotD (FingerprintJS) classifies the browser as automated; F2 webdriver
 
 ### steel
 
-- Check-ins: 116 (human 14, naive 102), distinct IPs: 88
+- Check-ins: 169 (human 27, naive 142), distinct IPs: 113
 - Automation tells: none
 - Browser build: Chrome (100%); OS claimed: Linux (100%)
 - Graphics (WebGL): WebKit WebGL (100%)
-- Screen: 1280x800 (100%); hardware: 12 CPU / 16 GB (17%), 8 CPU / 8 GB (14%)
-- Timezone: America/New_York (100%)
-- Network: CDN77 Datacamp Limited (31%), CACHENETWORKS - CacheFly (24%)
+- Screen: 1280x800 (100%); hardware: 12 CPU / 16 GB (20%), 16 CPU / 16 GB (14%)
+- Timezone: America/New_York (99%), America/Toronto (1%)
+- Network: CDN77 Datacamp Limited (33%), CACHENETWORKS - CacheFly (26%)
 - Check-ins with any tell, by mode: human 0%, naive 0%
 
 ### browserbase
 
-- Check-ins: 100 (human 13, naive 87), distinct IPs: 8
+- Check-ins: 105 (human 14, naive 91), distinct IPs: 8
 - Automation tells: none
 - Browser build: Chrome (100%); OS claimed: Linux (100%)
 - Graphics (WebGL): Mesa (100%)
@@ -64,7 +64,7 @@ Rules: F1 BotD (FingerprintJS) classifies the browser as automated; F2 webdriver
 
 ### hyperbrowser
 
-- Check-ins: 115 (human 13, naive 102), distinct IPs: 4
+- Check-ins: 161 (human 25, naive 136), distinct IPs: 4
 - Automation tells: software GPU (SwiftShader / llvmpipe) 100%
 - Browser build: Chrome (100%); OS claimed: Linux (100%)
 - Graphics (WebGL): SwiftShader (100%)

@@ -44,17 +44,23 @@ CLF_NOTE = "threshold set so 95% of held-out volunteer windows pass"
 
 
 def classifier_rates(model="full"):
-    """'naive% / humanized%' per provider from the last `classifier.py score` run."""
-    p = D.ROOT / "results" / "classifier" / "windows.csv"
-    if not p.exists():
-        return {}
-    agg = defaultdict(lambda: [0, 0])
-    for r in csv.DictReader(p.open(encoding="utf-8")):
-        if r["model"] == model and r["label"] in ("naive", "humanized"):
-            a = agg[(r["group"], r["label"])]
-            a[0] += int(r["flagged"]); a[1] += 1
-    rate = lambda g, l: f"{agg[(g, l)][0] / agg[(g, l)][1]:.0%}" if agg[(g, l)][1] else "-"
-    return {g: f"{rate(g, 'naive')} / {rate(g, 'humanized')}" for g in {g for g, _ in agg}}
+    """Per provider: humanized windows flagged as bot, Day 1 -> Day 2 (naive is 100% everywhere, stated in text).
+    Reads the per-day frozen-model scores; falls back to the single windows.csv if the split files are absent."""
+    cdir = D.ROOT / "results" / "classifier"
+    files = [cdir / "windows_test1.csv", cdir / "windows_test2.csv"]
+    files = [f for f in files if f.exists()] or [cdir / "windows.csv"]
+    per_day = []
+    for f in files:
+        agg = defaultdict(lambda: [0, 0])
+        for r in csv.DictReader(f.open(encoding="utf-8")):
+            if r["model"] == model and r["label"] == "humanized":
+                a = agg[r["group"]]; a[0] += int(r["flagged"]); a[1] += 1
+        per_day.append(agg)
+    out = {}
+    for g in {g for d in per_day for g in d}:
+        parts = [f"{d[g][0] / d[g][1]:.0%}" + (" *" if d[g][1] < 10 else "") if d[g][1] else "-" for d in per_day]
+        out[g] = " / ".join(parts)
+    return out
 
 
 def main():
@@ -80,7 +86,7 @@ def main():
     clf = classifier_rates()
     head = ["Provider", "Check-ins", "BotD says bot (F1)", "webdriver / headless UA (F2)", "Software GPU (F3)",
             "Timezone vs IP mismatch (F4)", "Datacenter IP (N1)", "Reported OS", "Timezone", "IP country",
-            "Classifier, Test 1: naive / humanized flagged"]
+            "Classifier: humanized flagged (D1 / D2)"]
     out += ["## Summary", "", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     details = []
     for prov in PROVIDERS:
@@ -139,9 +145,12 @@ def main():
                          "N1": round(dc / n, 3) if asn.available else "", "os": osc.most_common(1)[0][0],
                          "timezone": tz.most_common(1)[0][0], "ip_country": cc.most_common(1)[0][0] if cc else "",
                          **{f"tell_{k}": round(tell[k] / n, 3) for k, _ in TELLS}})
-    out += ["", "Classifier column: frozen behaviour classifier v1 (full model, " + CLF_NOTE + "), share of 45-s activity "
-            "windows flagged as bot in Test 1 (results/classifier/windows.csv). Unlike the other columns it measures "
-            "behaviour, so naive and humanized agents differ.", "", "Rules: F1 BotD (FingerprintJS) classifies the browser as automated; F2 webdriver flag or "
+    out += ["", "Classifier column: frozen behaviour classifier v1 (full model, " + CLF_NOTE + "), share of 45-s "
+            "humanized-agent windows flagged as bot on each test evening (Day 1 = 22 Nov / Day 2 = 23 Nov). Naive "
+            "bots were flagged 100% on every provider both days, so only the humanized rate is shown; * = too few "
+            "windows (Browserbase free-tier 402 on Day 2). This column measures behaviour; the others measure the "
+            "browser itself and are the same for naive and humanized agents.", "",
+            "Rules: F1 BotD (FingerprintJS) classifies the browser as automated; F2 webdriver flag or "
             "\"HeadlessChrome\" user agent; F3 software-rendered graphics; F4 browser timezone not plausible for "
             "the IP's country; N1 IP belongs to a hosting/datacenter network.", "", "## Detail per provider", ""] + details
     path = D.OUT / "fingerprints.md"
