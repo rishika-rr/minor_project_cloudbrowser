@@ -26,6 +26,7 @@ import time
 
 import requests
 from playwright.async_api import async_playwright
+from providers import close_browser
 
 import harness as H
 
@@ -126,7 +127,7 @@ async def register_one(acc_id, headed=False, force=False):
         finally:
             if browser:
                 try:
-                    await browser.close()
+                    await close_browser(browser)
                 except Exception:
                     pass
     log.log("register_end", status=status)
