@@ -1,7 +1,7 @@
 # Findings & Insights — Comparative Analysis of Cloud Browsers
 
 Living summary of everything the project has established, with pointers to the detailed result files.
-Last updated: 2026-11-24 (after Test 2 + adaptive classifier).
+Last updated: 2026-11-24 (after Test 2, adaptive classifier, TLS JA4 stretch).
 
 > Scope: a self-hosted Mastodon testbed on an Azure VM; five cloud browsers (local control, Browserless,
 > Steel, Browserbase, Hyperbrowser) driven through one Playwright harness; two workloads and a bot-detection
@@ -77,6 +77,20 @@ Trained on Day 1 **with humanized agents included**, tested on Day 2 (agents uns
 - **Caveat (honest):** Day 2 reuses the same humanizer, so this is the *known-attack* case, not generalisation
   to a *novel* humanization method (future work).
 
+## 4b. Transport-layer fingerprint — TLS JA4 (`results/detection/tls_fingerprints.md`)
+Controlled capture of each browser's TLS ClientHello (cleartext, survives a residential proxy) vs a real
+desktop Chrome and a phone:
+
+- **All providers drive Chromium → identical Chrome cipher fingerprint (`8daaf6152771`) = a real Chrome's.**
+- **Local headless build is byte-for-byte identical to real Chrome at TLS** (same a-part, cipher hash,
+  extension set) — though it's caught by every other layer. The stealth providers differ only by **1–2
+  build-specific extensions** (`0xca34`, `0x12e0`) — a weak, brittle tell, not a cloud-vs-human difference.
+- A non-Chrome device (the phone, cipher `2b729b4bf6f3`) is clearly different → **JA4 separates engines/builds,
+  not bots from humans.**
+- **Conclusion:** transport fingerprinting is not a reliable standalone defence against a well-configured cloud
+  browser — it only catches engine/build mismatches. (Matches the pre-registered prediction.)
+- HTTP/2 settings are encrypted → would need server-side h2 introspection (future work).
+
 ## 5. Cross-cutting insights (the project's thesis)
 1. **Behaviour is cheaply solvable for the attacker.** ~$1 of LLM text + input calibrated on 3 volunteers
    defeats a behaviour classifier that catches naive bots perfectly.
@@ -96,7 +110,7 @@ Trained on Day 1 **with humanized agents included**, tested on Day 2 (agents uns
 - Adaptive v2 is the known-attack case, not novel-humanizer generalisation.
 
 ## 7. Status / still open
-- [ ] Stretch: transport-layer (TLS JA4 / HTTP-2) fingerprint of the 5 providers vs a real browser —
-      expected to separate mostly by Chrome *build/version*, not cloud-vs-human (planned).
+- [x] Stretch: transport-layer TLS JA4 of the providers vs a real browser — **done** (section 4b);
+      separates by build/engine, not cloud-vs-human, as predicted. HTTP/2 settings left as future work.
 - [ ] Optional more test nights for tighter statistics / survival curves (runner is automated).
 - [ ] Demo video (2–3 min), report, PPT.
