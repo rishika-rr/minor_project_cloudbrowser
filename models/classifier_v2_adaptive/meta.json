@@ -1,0 +1,28 @@
+{
+ "trained_at": "2026-11-24T01:24:36.129280+05:30",
+ "design": "train Day 1, test Day 2; humanized IN training",
+ "train_days": "2026-11-22 19:25",
+ "test_day": "2026-11-23 19:25",
+ "models": {
+  "full": {
+   "algorithm": "forest",
+   "threshold": 0.7123472178898933,
+   "human_fpr_heldout": 0.055,
+   "cv_auc": {
+    "forest": 0.991,
+    "boosting": 0.986,
+    "logistic": 0.975
+   }
+  },
+  "mouse": {
+   "algorithm": "boosting",
+   "threshold": 0.0002613404622698625,
+   "human_fpr_heldout": 0.05,
+   "cv_auc": {
+    "forest": 0.999,
+    "boosting": 0.999,
+    "logistic": 0.976
+   }
+  }
+ }
+}
