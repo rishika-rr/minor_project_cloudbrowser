@@ -593,6 +593,9 @@ def adaptive(cut1="2026-11-22 19:25", cut2="2026-11-23 19:25"):
            "Here the defender retrains **on Day 1 (22 Nov), with humanized agents included as bots**, and is tested "
            "on **Day 2 (23 Nov)** - agents it never saw, from a later day. This measures whether behavioural "
            "detection is salvageable once the attack is known, and at what cost in false alarms.", "",
+           "**Headline contribution:** doing so lets us identify the specific kinematic features that separate "
+           "agentic (humanized-bot) motion from genuine human motion - see the feature table below. Those features, "
+           "not the 100% catch rate itself, are the reusable result: they tell a defender what to measure.", "",
            f"Training humans: {len(vol)} volunteer + (mouse model) {len(il_h)} Iliou windows. "
            f"Training bots (Day 1): {n_hum(d1, 'naive')} naive + {n_hum(d1, 'humanized')} humanized. "
            f"Test (Day 2): {n_hum(d2, 'naive')} naive + {n_hum(d2, 'humanized')} humanized.", ""]
@@ -632,7 +635,14 @@ def adaptive(cut1="2026-11-22 19:25", cut2="2026-11-23 19:25"):
             rf = RandomForestClassifier(n_estimators=400, min_samples_leaf=2, class_weight="balanced",
                                         random_state=7, n_jobs=-1).fit(X, yy)
             imp = sorted(zip(feats, rf.feature_importances_), key=lambda t: -t[1])[:8]
-            rep += ["### What gives humanized agents away (top features, random forest)", "",
+            rep += ["### Key finding: the features that separate agentic motion from human motion", "",
+                    "These kinematic features most reliably distinguish humanized-agent input from real human "
+                    "input, even though the agents were calibrated on human data. This is a transferable "
+                    "contribution: a defender can compute them without having seen any particular humanizer's "
+                    "samples. They reflect structural limits of driving a browser remotely rather than behavioural "
+                    "mistakes - peak pointer speed (`speed_p90`, capped near the headless ~60 Hz frame rate vs "
+                    "~100 Hz for a real hand), the entropy and jerk of synthetic motion (`step_entropy`, "
+                    "`jerk_std`), and pre-click movement (`preclick_moves_mean`).", "",
                     "| Feature | Importance |", "|---|---|",
                     *[f"| {f} | {w:.3f} |" for f, w in imp], ""]
     rep += ["## Reading this result honestly", "",

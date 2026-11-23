@@ -1,5 +1,5 @@
 {
- "trained_at": "2026-11-24T01:24:36.129280+05:30",
+ "trained_at": "2026-11-24T01:40:47.290282+05:30",
  "design": "train Day 1, test Day 2; humanized IN training",
  "train_days": "2026-11-22 19:25",
  "test_day": "2026-11-23 19:25",

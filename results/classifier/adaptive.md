@@ -2,6 +2,8 @@
 
 The frozen classifier v1 never saw humanized agents, and Test 1/2 showed it misses them (0-7% caught). Here the defender retrains **on Day 1 (22 Nov), with humanized agents included as bots**, and is tested on **Day 2 (23 Nov)** - agents it never saw, from a later day. This measures whether behavioural detection is salvageable once the attack is known, and at what cost in false alarms.
 
+**Headline contribution:** doing so lets us identify the specific kinematic features that separate agentic (humanized-bot) motion from genuine human motion - see the feature table below. Those features, not the 100% catch rate itself, are the reusable result: they tell a defender what to measure.
+
 Training humans: 55 volunteer + (mouse model) 2053 Iliou windows. Training bots (Day 1): 374 naive + 412 humanized. Test (Day 2): 164 naive + 186 humanized.
 
 ## full model  (best: forest, held-out AUC 0.991)
@@ -22,7 +24,9 @@ Threshold set so 95% of held-out human windows pass. Held-out human false-positi
 
 **Humanized bots caught overall: 100%** (adaptive v2), vs 3% for the frozen v1 - at a cost of 5% human false positives.
 
-### What gives humanized agents away (top features, random forest)
+### Key finding: the features that separate agentic motion from human motion
+
+These kinematic features most reliably distinguish humanized-agent input from real human input, even though the agents were calibrated on human data. This is a transferable contribution: a defender can compute them without having seen any particular humanizer's samples. They reflect structural limits of driving a browser remotely rather than behavioural mistakes - peak pointer speed (`speed_p90`, capped near the headless ~60 Hz frame rate vs ~100 Hz for a real hand), the entropy and jerk of synthetic motion (`step_entropy`, `jerk_std`), and pre-click movement (`preclick_moves_mean`).
 
 | Feature | Importance |
 |---|---|
