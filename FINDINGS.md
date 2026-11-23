@@ -112,5 +112,5 @@ desktop Chrome and a phone:
 ## 7. Status / still open
 - [x] Stretch: transport-layer TLS JA4 of the providers vs a real browser — **done** (section 4b);
       separates by build/engine, not cloud-vs-human, as predicted. HTTP/2 settings left as future work.
-- [ ] Optional more test nights for tighter statistics / survival curves (runner is automated).
+- [~] More test nights (Day 3+): runner automated, Browserbase skipped (free-tier 402); each night scored by BOTH frozen v1 and adaptive v2 via daily_scores.py -> results/classifier/daily_tracking.md.
 - [ ] Demo video (2–3 min), report, PPT.

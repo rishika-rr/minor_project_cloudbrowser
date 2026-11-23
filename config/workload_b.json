@@ -125,5 +125,9 @@
       "gemini-4-neon": 2048
     }
   },
-  "_run_note": "3-day run: 1 browser-hour per cloud browser per day = 2 naive + 2 humanized accounts x ~15 min (daily_budget_s 900) inside a 120-minute evening window."
+  "_run_note": "3-day run: 1 browser-hour per cloud browser per day = 2 naive + 2 humanized accounts x ~15 min (daily_budget_s 900) inside a 120-minute evening window.",
+  "skip_providers": [
+    "browserbase"
+  ],
+  "_skip_note": "browserbase skipped from nightly runs: free-tier 1 browser-hour/month exhausted (402). Use its Day 1 data. Remove from this list to re-enable."
 }

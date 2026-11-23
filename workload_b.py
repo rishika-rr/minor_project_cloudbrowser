@@ -560,9 +560,10 @@ def human_schedule(agent_id, start, window_min):
 async def run_day(agents, modes, window_min, visits, dry_run):
     start = datetime.now() + timedelta(seconds=5)
     jobs = []
+    skip = set(CFG.get("skip_providers", []))
     for aid, a in agents.items():
-        if a["mode"] not in modes:
-            continue
+        if a["mode"] not in modes or a["provider"] in skip:
+            continue                                        # e.g. Browserbase once its free tier is exhausted
         if a["mode"] == "naive":
             for v, t in enumerate(naive_schedule(start, window_min, visits)):
                 for b in range(CFG["naive"]["bursts_per_visit"]):
