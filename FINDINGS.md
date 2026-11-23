@@ -1,0 +1,102 @@
+# Findings & Insights — Comparative Analysis of Cloud Browsers
+
+Living summary of everything the project has established, with pointers to the detailed result files.
+Last updated: 2026-11-24 (after Test 2 + adaptive classifier).
+
+> Scope: a self-hosted Mastodon testbed on an Azure VM; five cloud browsers (local control, Browserless,
+> Steel, Browserbase, Hyperbrowser) driven through one Playwright harness; two workloads and a bot-detection
+> stack (fingerprint + network + behaviour rules, plus an ML behaviour classifier).
+
+---
+
+## 1. Workload A — comparing the cloud browsers (registration benchmark)
+
+- **Raw speed is not the real differentiator.** Server-side timing drift swamped per-provider latency at a
+  single session, so "which is fastest" was the wrong question.
+- **Reliability under concurrency is the real axis.** Local Chromium peaked ~8 parallel (39 reg/min) and
+  saturated at 16 (CPU 97%, RAM 95%); Steel's free tier degraded at 8–10 parallel (success 46% → 23%), with
+  the delay inside Steel, not our server.
+- **Cheap server-side friction works:** Mastodon rejecting any form submitted in < ~3 s blocked the fastest
+  naive scripts for free.
+- Detail: `results/evaluation_matrix.md`, `results/scaling/`.
+
+## 2. Workload B — humanized agents vs the detection stack
+
+### 2a. Behaviour classifier (frozen v1, never saw humanized agents) — the fair test
+Reproduced across both test evenings (`results/classifier/test_results.md`):
+
+| Mode | Day 1 (22 Nov) | Day 2 (23 Nov) |
+|---|---|---|
+| Naive | 100% caught | 100% caught |
+| Humanized | 0–5% | 0–7% |
+| Real volunteers | passed (95%+) | passed |
+
+- **Humanizing the input defeats the behaviour classifier**, at roughly the human false-positive rate.
+- The humanized agents also beat **every behaviour rule** (duplicate text, write-bursts, cron-like timing).
+- For context, Iliou et al.'s own "advanced" bots are caught ~5% by the same model — input-level humanization
+  beats this class of detector in their data too.
+
+### 2b. What still catches the humanized agents — fingerprint & network (per provider)
+From ~560 probe check-ins (`results/detection/fingerprints.md`):
+
+| Browser | BotD flags bot | webdriver/headless | Software GPU | TZ ≠ IP | Datacenter IP |
+|---|---|---|---|---|---|
+| Local | 100% | 100% | 100% | 100% | 100% |
+| Browserless | 100% | 100% | 100% | 100% | 100% (DigitalOcean) |
+| Steel | 0% | 0% | 0% | 40% | 59% (rotating CDNs, 88 IPs) |
+| Browserbase | 0% | 0% | 0% | 0% | 100% (Amazon) |
+| Hyperbrowser | 0% | 0% | 100% | 100% | 100% (CDN77) |
+
+- **Fingerprint is a property of the provider, not the agent** — naive and humanized are identical here.
+- **Browserbase has the cleanest fingerprint** (caught only by its Amazon IP). **Steel is hardest to pin**
+  (rotating IPs, some not flagged as datacenter). **Local/Browserless announce themselves** as automated.
+
+### 2c. Two-day rule detector (`results/detection/detection.md`)
+- Over the two test days, **every agent cohort reaches the "detected after 2 flagged days" threshold** —
+  naive via behaviour+network+fingerprint, humanized via **network + fingerprint only**.
+- **0 of 4 real volunteers were detected**, which makes the detector credible. (Some volunteers tripped
+  single-day rules — follow/write bursts from cramming activity into 15 min — but none reached 2 days.)
+
+## 3. Classifier vs the published baseline (`results/classifier/benchmark.md`)
+- On Iliou et al. 2021's own splits: **D1 1.00 vs their 1.00**, **D2 1.00 vs their 0.93** (mouse module).
+  Caveat: their test set is small (~30 sessions).
+
+## 4. Adaptive classifier (v2) — the defender's turn (`results/classifier/adaptive.md`)
+Trained on Day 1 **with humanized agents included**, tested on Day 2 (agents unseen that day):
+
+- **Catches 100% of humanized windows on Day 2, at the same 5% human false-positive budget** (frozen v1: 3%).
+- **Headline contribution — the discriminative features:** `speed_p90`, `step_entropy`, `preclick_moves_mean`,
+  `speed_mean`, `turn_mean`, `jerk_std`. These separate **agentic (humanized-bot) motion from human motion**
+  even though the agent was calibrated on human data. A defender can compute them without the attacker's
+  samples. They reflect **structural limits of remote browser control** (peak pointer speed capped near the
+  headless ~60 Hz frame rate vs ~100 Hz for a real hand; jerk/entropy of synthetic curves) — not behavioural
+  mistakes.
+- **The 100% is not a sign of a weak humanizer** — it is what supervised detection does when trained on the
+  attack's own samples. Humanizer quality is proven by frozen v1 (0–7%, = human floor) and by beating all
+  behaviour rules.
+- **Caveat (honest):** Day 2 reuses the same humanizer, so this is the *known-attack* case, not generalisation
+  to a *novel* humanization method (future work).
+
+## 5. Cross-cutting insights (the project's thesis)
+1. **Behaviour is cheaply solvable for the attacker.** ~$1 of LLM text + input calibrated on 3 volunteers
+   defeats a behaviour classifier that catches naive bots perfectly.
+2. **The detectable surface moves to what the attacker doesn't control** — provider fingerprint, datacenter
+   IP; and, as durable defences, network transport (JA4/HTTP2) and the account graph.
+3. **Behavioural detection is not dead — it fails only against an attack it has never seen.** A defender who
+   retrains on humanized samples restores it at no extra false-positive cost. Arms-race equilibrium: the
+   attacker's one-time humanization is beaten by the defender's one-time retraining.
+4. **Provider stealth quality — not speed — is the real product difference** between cloud browsers.
+
+## 6. Honesty log (limitations to state in the report)
+- Volunteers tripped single-day behaviour rules (follow/write bursts); none reached 2-day detection.
+- Classifier "win" over Iliou is on a small test set.
+- One volunteer account showed a datacenter IP (VPN) and is excluded.
+- **Browserbase free tier exhausts after ~1 hour/month** → Day 2 Browserbase data is thin (402); use Day 1.
+  (This is itself a finding about the free tier.)
+- Adaptive v2 is the known-attack case, not novel-humanizer generalisation.
+
+## 7. Status / still open
+- [ ] Stretch: transport-layer (TLS JA4 / HTTP-2) fingerprint of the 5 providers vs a real browser —
+      expected to separate mostly by Chrome *build/version*, not cloud-vs-human (planned).
+- [ ] Optional more test nights for tighter statistics / survival curves (runner is automated).
+- [ ] Demo video (2–3 min), report, PPT.
