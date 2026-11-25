@@ -12,6 +12,21 @@ What is sampled from the profile: key intervals and thinking pauses, click hold 
 before pressing, aimed-movement duration (Fitts' law fit) and where the speed peaks, trackpad-style scroll
 gestures (size, ticks, momentum shape, gaps, how often people scroll back), and how often the pointer drifts
 while reading. Each agent also gets a stable personal speed factor, as people differ.
+
+v3 (2026-11-25, "ultimate humanizer" - attacker's fullest effort): adds the structure that pure sampling
+missed, aimed at the exact features the adaptive classifier used (step_entropy, jerk_std, preclick_moves):
+physiological tremor (~8-12 Hz sinusoid along the path), 1-3 corrective sub-movements per aim, occasional
+mid-move micro-pauses, pre-click hover-and-settle, and much wider per-agent personalities (speed, tremor,
+jitter, overshoot, impulsiveness) so the agents feel like different people.
+
+KNOWN, IRREDUCIBLE LIMITATIONS (report these - what humanization CANNOT fix from a cloud browser):
+  1. Input cadence is capped at the headless frame rate (~60 Hz); real devices report at 100-1000 Hz. This
+     bounds speed_p90, dt_median and high-frequency jerk - the hardest tell.
+  2. Added tremor/noise is synthetic; it lacks a real hand's physiological-tremor spectrum and sensor
+     quantization.
+  3. Motion is open-loop (moves to known coordinates); there is no real visual-feedback correction loop.
+  4. Typing models inter-key intervals but not key-hold (keydown->keyup) durations or n-key rollover.
+  5. Action choice is weighted-random, not coupled to on-screen content as a human's attention is.
 """
 import asyncio
 import json
@@ -19,6 +34,7 @@ import math
 import random
 from pathlib import Path
 
+VERSION = "v3-2026-11-25"
 PROFILE_PATH = Path(__file__).parent / "config" / "human_profile.json"
 _PROFILE = None
 
@@ -39,8 +55,14 @@ class Human:
         self.page, self.rng = page, rng or random.Random()
         self.P = profile()
         me = random.Random(f"person:{agent_id}")              # stable per agent, not per burst
-        self.type_speed = me.uniform(0.85, 1.2)                # >1 = slower typist
-        self.move_speed = me.uniform(0.85, 1.15)
+        self.type_speed = me.uniform(0.75, 1.35)               # >1 = slower typist (v3: wider spread)
+        self.move_speed = me.uniform(0.75, 1.30)
+        self.tremor_amp = me.uniform(0.4, 1.3)                 # px: physiological hand tremor amplitude
+        self.tremor_hz = me.uniform(8.0, 12.0)                 # Hz: tremor frequency
+        self.jitter = me.uniform(0.4, 1.1)                     # per-point sensor-noise scale
+        self.overshoot = me.uniform(-0.06, 0.02)               # <0 undershoots, >0 overshoots the target
+        self.settle_factor = me.uniform(0.8, 1.3)              # how long they rest on a target before pressing
+        self.hover_p = me.uniform(0.2, 0.6)                    # chance of a pre-click hover-and-adjust
         self.vw, self.vh = viewport
         self.x, self.y = self.rng.uniform(300, 900), self.rng.uniform(200, 600)
 
@@ -77,22 +99,32 @@ class Human:
             raise err
 
     # ------------------------------------------------------------------ pointer
-    def _sub(self, x0, y0, x1, y1, dur_s, bow):
+    def _sub(self, x0, y0, x1, y1, dur_s, bow, tremor=True):
         """One submovement: minimum-jerk position on warped time (speed peaks early, long slow approach),
-        bowed sideways, with ~1 px tremor."""
-        pk = min(0.5, max(0.12, self.rng.gauss(0.3, 0.08)))   # where the speed peaks within the submovement
+        bowed sideways, with physiological tremor (~8-12 Hz sinusoid along the path), per-point sensor noise,
+        and an occasional mid-move micro-pause. v3 adds the tremor + micro-pause for human-like jerk/entropy."""
+        pk = min(0.55, max(0.1, self.rng.gauss(0.32, 0.12)))  # where the speed peaks within the submovement
         p = math.log(0.5) / math.log(pk)
         dx, dy = x1 - x0, y1 - y0
         D = math.hypot(dx, dy) or 1.0
         nx, ny = -dy / D, dx / D
+        amp = self.tremor_amp * self.rng.uniform(0.6, 1.4) if tremor else 0.0
+        w = 2 * math.pi * self.tremor_hz * self.rng.uniform(0.85, 1.15)
+        ph = self.rng.uniform(0, 2 * math.pi)
+        micro, micro_u, paused = (self.rng.random() < 0.18 and dur_s > 0.3), self.rng.uniform(0.3, 0.7), False
         pts, t = [], 0.0
         while t < dur_s:
             f = self.frame_s()
             t = min(dur_s, t + f)
             u = (t / dur_s) ** p
             s = 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5
-            off = bow * 4 * s * (1 - s)
-            pts.append((f, x0 + dx * s + nx * off + self.rng.gauss(0, 0.5), y0 + dy * s + ny * off + self.rng.gauss(0, 0.5)))
+            off = bow * 4 * s * (1 - s) + amp * math.sin(w * t + ph)
+            px = x0 + dx * s + nx * off + self.rng.gauss(0, 0.5 * self.jitter)
+            py = y0 + dy * s + ny * off + self.rng.gauss(0, 0.5 * self.jitter)
+            pts.append((f, px, py))
+            if micro and not paused and u >= micro_u:
+                pts.append((self.rng.uniform(0.08, 0.22), px, py))      # brief hold mid-movement
+                paused = True
         return pts
 
     def _plan(self, x, y):
@@ -100,15 +132,22 @@ class Human:
         F = self.P["fitts"]
         r = self.q_list(F["ratio_q"], 0.5, 2.0)
         dur = (F["a_ms"] + F["b_ms"] * math.log2(1 + D / F["w_px"])) * r * self.move_speed / 1000
-        bow = self.rng.gauss(0, 0.07) * D
-        if D < 60:                                            # short hop: one smooth submovement
-            return self._sub(self.x, self.y, x, y, dur, bow)
-        # primary movement lands a little short/off target, then a small correction
-        e = self.rng.gauss(-0.04, 0.04) * D
+        bow = self.rng.gauss(0, 0.08) * D
+        if D < 50:                                            # short hop: one smooth submovement
+            return self._sub(self.x, self.y, x, y, max(0.06, dur), bow)
+        # primary movement lands short/off target (per-agent overshoot bias), then 1-3 corrections
+        e = (self.overshoot + self.rng.gauss(0, 0.04)) * D
         ux, uy = (x - self.x) / D, (y - self.y) / D
         ax, ay = x + ux * e - uy * self.rng.gauss(0, 0.02 * D), y + uy * e + ux * self.rng.gauss(0, 0.02 * D)
         pts = self._sub(self.x, self.y, ax, ay, dur * 0.8, bow)
-        pts += self._sub(ax, ay, x, y, max(0.08, dur * 0.25), self.rng.gauss(0, 2))
+        cx, cy = ax, ay
+        ncorr = self.rng.randint(1, 3)
+        for i in range(ncorr):
+            last = i == ncorr - 1
+            tx = x if last else x + self.rng.gauss(0, 0.02 * D)        # final correction lands exactly on target
+            ty = y if last else y + self.rng.gauss(0, 0.02 * D)
+            pts += self._sub(cx, cy, tx, ty, max(0.06, dur * self.rng.uniform(0.18, 0.3)), self.rng.gauss(0, 1.2))
+            cx, cy = tx, ty
         return pts
 
     def q_list(self, qs, lo, hi):
@@ -169,10 +208,13 @@ class Human:
         if not box:
             await locator.click()
             return
-        x = box["x"] + box["width"] * min(0.85, max(0.15, self.rng.gauss(0.5, 0.15)))
-        y = box["y"] + box["height"] * min(0.85, max(0.15, self.rng.gauss(0.5, 0.15)))
+        x = box["x"] + box["width"] * min(0.85, max(0.15, self.rng.gauss(0.5, 0.18)))
+        y = box["y"] + box["height"] * min(0.85, max(0.15, self.rng.gauss(0.5, 0.18)))
+        if self.rng.random() < self.hover_p:                   # approach near the target, glance, then settle on it
+            await self.move_to(x + self.rng.gauss(0, box["width"] * 0.45), y + self.rng.gauss(0, box["height"] * 0.7))
+            await asyncio.sleep(self.rng.uniform(0.08, 0.4))
         await self.move_to(x, y)
-        await asyncio.sleep(self.q("click_settle_ms", 60, 900) / 1000)
+        await asyncio.sleep(self.q("click_settle_ms", 60, 900) * self.settle_factor / 1000)
         hold = self.q("click_hold_ms", 60, 400) / 1000
         loop = asyncio.get_running_loop()
         t = loop.time()

@@ -1,7 +1,7 @@
 # Findings & Insights — Comparative Analysis of Cloud Browsers
 
 Living summary of everything the project has established, with pointers to the detailed result files.
-Last updated: 2026-11-25 (after Test 3; 3 nights tracked, both models).
+Last updated: 2026-11-25 (Test 3 scored; humanizer v3 deployed for Test 4).
 
 > Scope: a self-hosted Mastodon testbed on an Azure VM; five cloud browsers (local control, Browserless,
 > Steel, Browserbase, Hyperbrowser) driven through one Playwright harness; two workloads and a bot-detection
@@ -101,6 +101,21 @@ desktop Chrome and a phone:
    attacker's one-time humanization is beaten by the defender's one-time retraining.
 4. **Provider stealth quality — not speed — is the real product difference** between cloud browsers.
 
+## 5b. Limits of behavioural humanization (humanizer v3, Day 4, 25 Nov)
+"Ultimate humanizer" — the attacker's fullest effort — adds physiological tremor (~8–12 Hz), 1–3 corrective
+sub-movements, mid-move micro-pauses, pre-click hover, and wide per-agent personalities, aimed at the exact
+features the classifier used. Tested against the FROZEN v1 and v2 (no retraining) to see what still gives it
+away. **What humanization cannot fix from a cloud browser (irreducible tells):**
+1. **Input cadence capped at the headless frame rate (~60 Hz)** vs 100–1000 Hz on real devices — bounds
+   `speed_p90`, `dt_median`, high-frequency `jerk`. The hardest, structural tell.
+2. **Synthetic tremor/noise** lacks a real hand's physiological-tremor spectrum and sensor quantization.
+3. **Open-loop motion** — no real visual-feedback correction loop; corrective-submovement timing only approximated.
+4. **Typing** models inter-key intervals, not key-hold (keydown→keyup) durations or n-key rollover.
+5. **Action choice is weighted-random**, not coupled to on-screen content as human attention is.
+Thesis: humanization matches the *low-order* statistics of human input; the *high-frequency temporal structure*
+— bounded by frame-rate dispatch and the absent sensorimotor loop — remains an irreducible tell.
+(Day-4 empirical result: to be filled after the run.)
+
 ## 6. Honesty log (limitations to state in the report)
 - Volunteers tripped single-day behaviour rules (follow/write bursts); none reached 2-day detection.
 - Classifier "win" over Iliou is on a small test set.
@@ -108,9 +123,13 @@ desktop Chrome and a phone:
 - **Browserbase free tier exhausts after ~1 hour/month** → Day 2 Browserbase data is thin (402); use Day 1.
   (This is itself a finding about the free tier.)
 - Adaptive v2 is the known-attack case, not novel-humanizer generalisation.
+- Humanizer limits: see section 5b (frame-rate cap, synthetic tremor, open-loop motion, no key-hold model,
+  content-decoupled action choice).
+- Volunteers n=3 (one never scrolled via wheel); human profile is from a small sample on one site/OS mix.
 
 ## 7. Status / still open
 - [x] Stretch: transport-layer TLS JA4 of the providers vs a real browser — **done** (section 4b);
       separates by build/engine, not cloud-vs-human, as predicted. HTTP/2 settings left as future work.
 - [~] More test nights (Day 3+): runner automated, Browserbase skipped (free-tier 402); each night scored by BOTH frozen v1 and adaptive v2 via daily_scores.py -> results/classifier/daily_tracking.md.
+- [~] Day 4 (25 Nov): humanizer v3 ("ultimate humanizer") deployed, frozen v1/v2 unchanged — tests what survives maximal humanization.
 - [ ] Demo video (2–3 min), report, PPT.
