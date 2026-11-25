@@ -1,12 +1,12 @@
 group,mode,subjects,flagged_day_rate,browser_day_rate,network_day_rate,behaviour_day_rate,detected,mean_survival_days
 browserbase,human,2,1.0,0.0,1.0,0.0,1,1.5
 browserbase,naive,2,1.0,0.0,1.0,1.0,2,2
-browserless,human,2,1.0,1.0,1.0,0.0,2,2
+browserless,human,2,1.0,1.0,1.0,0.167,2,2
 browserless,naive,2,1.0,1.0,1.0,1.0,2,2
-human,human_baseline,4,1.0,0.0,0.25,0.75,0,1
-hyperbrowser,human,2,1.0,1.0,1.0,0.25,2,2
+human,human_baseline,4,0.571,0.0,0.143,0.429,0,1.75
+hyperbrowser,human,2,1.0,1.0,1.0,0.167,2,2
 hyperbrowser,naive,2,1.0,1.0,1.0,1.0,2,2
 local,human,2,1.0,1.0,1.0,0.0,2,2
 local,naive,2,1.0,1.0,1.0,1.0,2,2
-steel,human,2,1.0,1.0,0.25,0.0,2,2
-steel,naive,2,1.0,1.0,0.75,1.0,2,2
+steel,human,2,1.0,1.0,0.5,0.0,2,2
+steel,naive,2,1.0,1.0,0.667,1.0,2,2

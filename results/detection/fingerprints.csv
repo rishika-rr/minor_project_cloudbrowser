@@ -1,6 +1,6 @@
 provider,checkins,botd_bot,F2,F3,F4,N1,os,timezone,ip_country,tell_webdriver,tell_headless_ua,tell_software_gpu,tell_no_plugins,tell_no_window_chrome,tell_notification_mismatch,tell_no_languages,tell_zero_outer_size
-local,170,1.0,1.0,1.0,1.0,1.0,Linux,UTC,US,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0
-browserless,168,1.0,1.0,1.0,1.0,1.0,Linux,UTC,US,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0
-steel,169,0.0,0.0,0.0,0.396,0.586,Linux,America/New_York,US,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+local,224,1.0,1.0,1.0,1.0,1.0,Linux,UTC,US,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0
+browserless,222,1.0,1.0,1.0,1.0,1.0,Linux,UTC,US,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0
+steel,221,0.0,0.0,0.0,0.385,0.575,Linux,America/New_York,US,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
 browserbase,105,0.0,0.0,0.0,0.0,1.0,Linux,America/Los_Angeles,US,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
-hyperbrowser,161,0.0,0.0,1.0,1.0,1.0,Linux,America/Los_Angeles,GB,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+hyperbrowser,215,0.0,0.0,1.0,1.0,1.0,Linux,America/Los_Angeles,GB,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0

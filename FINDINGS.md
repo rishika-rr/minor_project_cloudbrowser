@@ -1,7 +1,7 @@
 # Findings & Insights — Comparative Analysis of Cloud Browsers
 
 Living summary of everything the project has established, with pointers to the detailed result files.
-Last updated: 2026-11-24 (after Test 2, adaptive classifier, TLS JA4 stretch).
+Last updated: 2026-11-25 (after Test 3; 3 nights tracked, both models).
 
 > Scope: a self-hosted Mastodon testbed on an Azure VM; five cloud browsers (local control, Browserless,
 > Steel, Browserbase, Hyperbrowser) driven through one Playwright harness; two workloads and a bot-detection
@@ -23,13 +23,13 @@ Last updated: 2026-11-24 (after Test 2, adaptive classifier, TLS JA4 stretch).
 ## 2. Workload B — humanized agents vs the detection stack
 
 ### 2a. Behaviour classifier (frozen v1, never saw humanized agents) — the fair test
-Reproduced across both test evenings (`results/classifier/test_results.md`):
+Reproduced across three test evenings (`results/classifier/test_results.md`, `daily_tracking.md`):
 
-| Mode | Day 1 (22 Nov) | Day 2 (23 Nov) |
-|---|---|---|
-| Naive | 100% caught | 100% caught |
-| Humanized | 0–5% | 0–7% |
-| Real volunteers | passed (95%+) | passed |
+| Mode | 22 Nov | 23 Nov | 24 Nov |
+|---|---|---|---|
+| Naive | 100% caught | 100% caught | 100% caught |
+| Humanized | 2% | 2% | 1% |
+| Real volunteers | passed (95%+) | passed | passed |
 
 - **Humanizing the input defeats the behaviour classifier**, at roughly the human false-positive rate.
 - The humanized agents also beat **every behaviour rule** (duplicate text, write-bursts, cron-like timing).
