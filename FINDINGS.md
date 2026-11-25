@@ -1,7 +1,7 @@
 # Findings & Insights — Comparative Analysis of Cloud Browsers
 
 Living summary of everything the project has established, with pointers to the detailed result files.
-Last updated: 2026-11-25 (Test 3 scored; humanizer v3 deployed for Test 4).
+Last updated: 2026-11-25 (Test 4 scored; humanizer v3 did not evade frozen detectors).
 
 > Scope: a self-hosted Mastodon testbed on an Azure VM; five cloud browsers (local control, Browserless,
 > Steel, Browserbase, Hyperbrowser) driven through one Playwright harness; two workloads and a bot-detection
@@ -114,7 +114,22 @@ away. **What humanization cannot fix from a cloud browser (irreducible tells):**
 5. **Action choice is weighted-random**, not coupled to on-screen content as human attention is.
 Thesis: humanization matches the *low-order* statistics of human input; the *high-frequency temporal structure*
 — bounded by frame-rate dispatch and the absent sensorimotor loop — remains an irreducible tell.
-(Day-4 empirical result: to be filled after the run.)
+
+**Day-4 empirical result (`results/classifier/humanizer_v3.md`): maximal humanization did NOT evade the frozen
+detectors — v1 ~4%, v2 ~99%, same as the simpler v2 humanizer.** Per-window feature medians show why — the top
+tells did not close:
+
+| Feature | Real human | v2 bot | v3 bot | |
+|---|---|---|---|---|
+| `dt_median` (ms between samples) | 11 | 16 | 16 | frame-rate bound — unchanged |
+| `speed_p90` (peak speed) | 2.30 | 0.78 | 0.76 | frame-rate bound — unchanged |
+| `preclick_moves_mean` | 12 | 0 | 0 | agent freezes before clicking |
+| `step_entropy` | 4.15 | 3.07 | 3.04 | unchanged |
+| `jerk_std` | 0.02 | 0.73 | 0.67 | real hands are smoother; barely moved |
+
+So the surviving tells are exactly the irreducible ones: **input cadence / fast-flick dynamics (the ~60 Hz
+frame-rate cap) and fine pre-click dynamics.** The attacker can vary the curves, but not the clock — which is
+why a detector trained on an earlier humanizer still catches an improved one.
 
 ## 6. Honesty log (limitations to state in the report)
 - Volunteers tripped single-day behaviour rules (follow/write bursts); none reached 2-day detection.

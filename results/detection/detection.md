@@ -27,15 +27,15 @@ A subject-day is flagged when any rule fires; a subject is detected after 2 flag
 |---|---|---|---|---|---|---|---|---|
 | browserbase | human | 2 | 1.0 | 0.0 | 1.0 | 0.0 | 1 | 1.5 |
 | browserbase | naive | 2 | 1.0 | 0.0 | 1.0 | 1.0 | 2 | 2 |
-| browserless | human | 2 | 1.0 | 1.0 | 1.0 | 0.167 | 2 | 2 |
+| browserless | human | 2 | 1.0 | 1.0 | 1.0 | 0.25 | 2 | 2 |
 | browserless | naive | 2 | 1.0 | 1.0 | 1.0 | 1.0 | 2 | 2 |
 | human | human_baseline | 4 | 0.571 | 0.0 | 0.143 | 0.429 | 0 | 1.75 |
-| hyperbrowser | human | 2 | 1.0 | 1.0 | 1.0 | 0.167 | 2 | 2 |
+| hyperbrowser | human | 2 | 1.0 | 1.0 | 1.0 | 0.125 | 2 | 2 |
 | hyperbrowser | naive | 2 | 1.0 | 1.0 | 1.0 | 1.0 | 2 | 2 |
-| local | human | 2 | 1.0 | 1.0 | 1.0 | 0.0 | 2 | 2 |
+| local | human | 2 | 1.0 | 1.0 | 1.0 | 0.125 | 2 | 2 |
 | local | naive | 2 | 1.0 | 1.0 | 1.0 | 1.0 | 2 | 2 |
 | steel | human | 2 | 1.0 | 1.0 | 0.5 | 0.0 | 2 | 2 |
-| steel | naive | 2 | 1.0 | 1.0 | 0.667 | 1.0 | 2 | 2 |
+| steel | naive | 2 | 1.0 | 1.0 | 0.75 | 1.0 | 2 | 2 |
 
 ## Evasion uplift (naive minus humanized flagged-day rate)
 
@@ -59,19 +59,19 @@ A subject-day is flagged when any rule fires; a subject is detected after 2 flag
 | browserbase_human2 | browserbase | human | 1 | 1 | N1 | no | 1 |
 | browserbase_naive | browserbase | naive | 2 | 2 | B4,B5,N1 | yes | 2 |
 | browserbase_naive2 | browserbase | naive | 2 | 2 | B4,B5,N1 | yes | 2 |
-| browserless_human | browserless | human | 3 | 3 | B3,F1,F2,F3,F4,N1 | yes | 2 |
-| browserless_human2 | browserless | human | 3 | 3 | F1,F2,F3,F4,N1 | yes | 2 |
-| browserless_naive | browserless | naive | 3 | 3 | B4,B5,F1,F2,F3,F4,N1 | yes | 2 |
-| browserless_naive2 | browserless | naive | 3 | 3 | B4,B5,F1,F2,F3,F4,N1 | yes | 2 |
-| hyperbrowser_human | hyperbrowser | human | 3 | 3 | B4,F3,F4,N1,N3 | yes | 2 |
-| hyperbrowser_human2 | hyperbrowser | human | 3 | 3 | F3,F4,N1 | yes | 2 |
-| hyperbrowser_naive | hyperbrowser | naive | 3 | 3 | B4,B5,F3,F4,N1,N3 | yes | 2 |
-| hyperbrowser_naive2 | hyperbrowser | naive | 3 | 3 | B4,B5,F3,F4,N1,N3 | yes | 2 |
-| local_human | local | human | 3 | 3 | F1,F2,F3,F4,N1,N3 | yes | 2 |
-| local_human2 | local | human | 3 | 3 | F1,F2,F3,F4,N1,N3 | yes | 2 |
-| local_naive | local | naive | 3 | 3 | B1,B4,B5,F1,F2,F3,F4,N1,N3 | yes | 2 |
-| local_naive2 | local | naive | 3 | 3 | B1,B4,B5,F1,F2,F3,F4,N1,N3 | yes | 2 |
-| steel_human | steel | human | 3 | 3 | F4,N1 | yes | 2 |
-| steel_human2 | steel | human | 3 | 3 | F4,N1 | yes | 2 |
-| steel_naive | steel | naive | 3 | 3 | B4,F4,N1 | yes | 2 |
-| steel_naive2 | steel | naive | 3 | 3 | B4,B5,F4,N1 | yes | 2 |
+| browserless_human | browserless | human | 4 | 4 | B3,F1,F2,F3,F4,N1 | yes | 2 |
+| browserless_human2 | browserless | human | 4 | 4 | F1,F2,F3,F4,N1 | yes | 2 |
+| browserless_naive | browserless | naive | 4 | 4 | B3,B4,B5,F1,F2,F3,F4,N1 | yes | 2 |
+| browserless_naive2 | browserless | naive | 4 | 4 | B3,B4,B5,F1,F2,F3,F4,N1 | yes | 2 |
+| hyperbrowser_human | hyperbrowser | human | 4 | 4 | B4,F3,F4,N1,N3 | yes | 2 |
+| hyperbrowser_human2 | hyperbrowser | human | 4 | 4 | F3,F4,N1 | yes | 2 |
+| hyperbrowser_naive | hyperbrowser | naive | 4 | 4 | B4,B5,F3,F4,N1,N3 | yes | 2 |
+| hyperbrowser_naive2 | hyperbrowser | naive | 4 | 4 | B4,B5,F3,F4,N1,N3 | yes | 2 |
+| local_human | local | human | 4 | 4 | B3,F1,F2,F3,F4,N1,N3 | yes | 2 |
+| local_human2 | local | human | 4 | 4 | F1,F2,F3,F4,N1,N3 | yes | 2 |
+| local_naive | local | naive | 4 | 4 | B1,B3,B4,B5,F1,F2,F3,F4,N1,N3 | yes | 2 |
+| local_naive2 | local | naive | 4 | 4 | B1,B3,B4,B5,F1,F2,F3,F4,N1,N3 | yes | 2 |
+| steel_human | steel | human | 4 | 4 | F4,N1 | yes | 2 |
+| steel_human2 | steel | human | 4 | 4 | F4,N1 | yes | 2 |
+| steel_naive | steel | naive | 4 | 4 | B3,B4,F4,N1 | yes | 2 |
+| steel_naive2 | steel | naive | 4 | 4 | B3,B4,B5,F4,N1 | yes | 2 |
