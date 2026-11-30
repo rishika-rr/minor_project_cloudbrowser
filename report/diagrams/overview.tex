@@ -1,0 +1,43 @@
+% Fig. 1.1 -- study overview: who acts, through which browser, on what, judged by which detector
+\begin{tikzpicture}[dg,
+  acc/.style={box,text width=2.85cm,line width=0.8pt},
+  env/.style={brow,text width=1.95cm,minimum height=0.5cm},
+  lay/.style={ana,text width=3.3cm,minimum height=0.62cm},
+  brace/.style={decorate,decoration={brace,amplitude=4pt,mirror},line width=0.5pt,draw=black!60}]
+% ---- account types
+\node[acc,draw=cHum,fill=cHum!8] (hum) at (1.5,4.95) {\textbf{Human volunteers} (V1--V4)\\ own browser and network,\\ one $\sim$15-min session};
+\node[acc,draw=cBot,fill=cBot!8] (scr) at (1.5,2.45) {\textbf{Scripted (naive) agents}\\ fixed schedule, canned text,\\ instant fill / click};
+\node[acc,draw=cLLM,fill=cLLM!8] (llmA) at (1.5,0.85) {\textbf{LLM-driven agents}\\ Gemini-written posts + input\\ sampled from volunteers};
+\node[ztitle=black!70] (tAcc) at (0.0,5.95) {Three account types};
+% ---- browser environments
+\node[env] (e1) at (5.15,3.4) {Local Chromium};
+\node[env] (e2) at (5.15,2.7) {Browserless};
+\node[env] (e3) at (5.15,2.0) {Steel};
+\node[env] (e4) at (5.15,1.3) {Browserbase};
+\node[env] (e5) at (5.15,0.6) {Hyperbrowser};
+\node[ztitle=cBrow] (tEnv) at (3.95,4.35) {Five browser\\environments};
+\begin{scope}[on background layer]
+  \node[zone=cBrow,fit=(tEnv)(e1)(e5)] (ZE) {};
+\end{scope}
+% ---- testbed
+\node[srv,text width=2.3cm,minimum height=4.3cm] (tb) at (8.45,2.45) {\textbf{Self-hosted\\ Mastodon v4.7.5}\\[4pt] Azure VM\\ behind Caddy HTTPS\\[4pt] identical pages,\\ identical recorder\\ and probe for\\ every account};
+% ---- detection
+\node[lay] (d1) at (12.85,3.95) {\textbf{Browser layer} F1--F4\\ BotD, webdriver, GPU, timezone};
+\node[lay] (d2) at (12.85,2.95) {\textbf{Network layer} N1--N4\\ datacentre IP, IP churn, CrowdSec};
+\node[lay] (d3) at (12.85,1.95) {\textbf{Behaviour rules} B1--B5\\ bursts, regularity, duplicates};
+\node[lay,draw=cAna,fill=cAna!18] (d4) at (12.85,0.75) {\textbf{Behaviour classifier}\\ 45-s input windows, frozen v1 / adaptive v2};
+\node[ztitle=cAna] (tDet) at (11.05,5.05) {Layered server-side detector};
+\begin{scope}[on background layer]
+  \node[zone=cAna,fit=(tDet)(d1)(d4)] (ZD) {};
+\end{scope}
+% ---- flows
+\draw[arr] (hum.east) -- node[lab,above]{own browser, home network: no cloud browser} (hum.east -| tb.north) -- (tb.north);
+\draw[arr] (scr.east) -- (scr.east -| ZE.west);
+\draw[arr] (llmA.east) -- (llmA.east -| ZE.west);
+\draw[arr] (ZE.east |- tb.west) -- node[lab,above]{HTTPS} (tb.west);
+\draw[arr] (tb.east |- ZD.west) -- node[lab,above]{server-side}node[lab,below]{signals} (ZD.west);
+% ---- research questions
+\draw[brace] (ZE.south west) ++(0,-0.12) -- ($(ZE.south east)+(0,-0.12)$) node[midway,below=4pt,lab,text width=3.3cm]{\textbf{RQ1} Which browser? reliability,\\ latency, scale, cost, stealth};
+\draw[brace] ($(tb.south west)+(0,-0.12)$) -- ($(tb.south east)+(0,-0.12)$) node[midway,below=4pt,lab,text width=2.9cm]{\textbf{RQ4} Does TLS (JA4)\\ separate them?};
+\draw[brace] ($(ZD.south west)+(0,-0.12)$) -- ($(ZD.south east)+(0,-0.12)$) node[midway,below=4pt,lab,text width=4.3cm]{\textbf{RQ2} Can LLM-driven agents evade it?\\ \textbf{RQ3} What still separates them from humans?};
+\end{tikzpicture}

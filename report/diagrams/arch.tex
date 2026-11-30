@@ -1,0 +1,91 @@
+% Fig. 3.1 -- system architecture with numbered data flows (coordinates in cm; width <= \linewidth)
+\begin{tikzpicture}[dg,
+  cw/.style={text width=3.2cm}, bw/.style={text width=3.05cm}, vl/.style={text width=2.4cm},
+  vr/.style={text width=2.55cm}, sub/.style={font=\sffamily\fontsize{5.6}{6.5}\selectfont\mdseries}]
+% ------------------------------------------------------------------ client host
+\node[ctrl,cw] (harness) at (1.95,9.0) {\textbf{Experiment harness}\\
+  \fn{benchmark\_register.py} (Workload A)\\ \fn{workload\_b.py} (Workload B)};
+\node[ctrl,cw] (content) at (1.95,7.6) {\textbf{Content generator}\\ \fn{content.py}: LLM or text bank};
+\node[ctrl,cw] (human) at (1.95,6.2) {\textbf{Humanizer}\\ \fn{humanize.py} + volunteer profile};
+\node[ctrl,cw] (adapter) at (1.95,4.8) {\textbf{Provider adapter}\\ \fn{providers.py} on Playwright};
+\node[brow,cw] (local) at (1.95,3.4) {\textbf{Local Chromium} (control)\\ headless, on the client host};
+\node[ztitle=cCtrl] (tC) at (-0.05,10.42) {Client host\\[-1pt]{\dsub laptop (Workload A) / VM cron runner (B)}};
+\draw[arr] (harness) -- node[lab,right]{action plan} (content);
+\draw[arr] (content) -- node[lab,right]{post / reply text} (human);
+\draw[arr] (human) -- node[lab,right]{timed input events} (adapter);
+\draw[arr] (adapter) -- node[lab,right]{CDP} (local);
+% ------------------------------------------------------------------ cloud provider
+\node[brow,bw] (api) at (6.45,6.2) {\textbf{Session API} (REST / SDK)\\ create $\cdot$ release};
+\node[brow,bw] (remote) at (6.45,4.8) {\textbf{Remote Chromium}\\ in the provider's datacentre};
+\node[ztitle=cBrow] (tB) at (4.55,7.45) {Cloud browser provider\\[-1pt]{\dsub Browserless $|$ Steel $|$ Browserbase $|$ Hyperbrowser}};
+\node[ext,text width=3.05cm] (llm) at (6.45,9.0) {\textbf{External LLM API}\\ Gemini via the team's proxy};
+% ------------------------------------------------------------------ Azure VM
+\node[srv,vl,minimum height=3.4cm] (caddy) at (10.55,5.4) {\textbf{Caddy} reverse proxy\\ automatic TLS\\[3pt]
+  routes:\\ \fn{/} $\rightarrow$ Mastodon\\ \fn{/\_probe/*} $\rightarrow$ probe page\\ \fn{/\_collect/*} $\rightarrow$ collector\\[3pt]
+  JSON access log};
+\node[srv,vr] (mail) at (13.85,8.3) {\textbf{Mailpit}\\ SMTP sink + search API};
+\node[srv,vr] (masto) at (13.85,6.75) {\textbf{Mastodon v4.7.5} (Docker)\\ web, Sidekiq,\\ PostgreSQL, Redis};
+\node[srv,vr] (coll) at (13.85,5.2) {\textbf{Signal collector} (:8091)\\ \fn{probe.jsonl}, \fn{telemetry.jsonl}};
+\node[srv,vl] (crowd) at (10.55,2.75) {\textbf{CrowdSec}\\ detect-only, no bouncer};
+\node[srv,vr] (export) at (13.85,2.75) {\textbf{Nightly export} (cron)\\ \fn{export\_signals.sh}};
+\node[ztitle=cSrv] (tV) at (9.05,9.75) {Testbed server: Azure VM\\[-1pt]{\dsub Central India, 2 vCPU, 7.7 GiB RAM}};
+% ------------------------------------------------------------------ offline analysis
+\node[ana,text width=3.2cm] (bench) at (1.95,0.95) {\fn{analyze\_benchmark.py}\\ evaluation matrix, scaling};
+\node[ana,text width=2.35cm] (clf) at (5.4,0.95) {\fn{classifier.py}\\ behaviour v1 / v2};
+\node[ana,text width=1.95cm] (tls) at (8.15,0.95) {\fn{tls\_report.py}\\ JA4 analysis};
+\node[ana,text width=2.15cm] (det) at (10.55,0.95) {\fn{detect.py}\\ 13 frozen rules};
+\node[ana,vr] (fetch) at (13.85,0.95) {\fn{fetch\_signals.py}\\ pull to analysis host};
+\node[ztitle=cAna] (tA) at (-0.05,2.0) {Offline analysis};
+\coordinate (busb) at (0,0.2);
+% ------------------------------------------------------------------ zones (background)
+\begin{scope}[on background layer]
+  \node[zone=cCtrl,fit=(tC)(harness)(local)] (ZC) {};
+  \node[zone=cBrow,fit=(tB)(api)(remote)] (ZB) {};
+  \node[zone=cSrv,fit=(tV)(caddy)(mail)(crowd)(export)] (ZV) {};
+  \node[zone=cAna,fit=(tA)(bench)(fetch)(busb)] (ZA) {};
+\end{scope}
+% ------------------------------------------------------------------ numbered flows
+% (1) create session over the provider's REST API / SDK
+\draw[arr] ([yshift=0.22cm]adapter.east) -| ([xshift=-0.5cm]api.west) -- (api.west);
+\node[num] at ([xshift=-0.5cm,yshift=-0.62cm]api.west) {1};
+\node[lab,anchor=west] at ([xshift=-0.42cm,yshift=-0.62cm]api.west) {create session};
+% (2) CDP to the remote browser
+\draw[darr] ([yshift=-0.14cm]adapter.east) -- ([yshift=-0.14cm]remote.west);
+\node[num] at ([xshift=0.25cm,yshift=-0.14cm]adapter.east) {2};
+\node[lab,below] at ([xshift=-0.58cm,yshift=-0.2cm]remote.west) {CDP over\\WebSocket};
+% (3) HTTPS to Caddy (remote; local routed below the provider box)
+\draw[arr] (remote.east) -- node[lab,above]{HTTPS} (remote.east -| caddy.west);
+\draw[arr] (local.east) -- (8.75,3.4) |- ([yshift=-1.4cm]caddy.west);
+\node[lab,above] at (6.2,3.4) {HTTPS (pages, forms, actions)};
+\node[num] at (8.75,3.4) {3};
+% Caddy to Mastodon and to the collector
+\draw[arr] (caddy.east |- masto.west) -- node[lab,above]{proxy} (masto.west);
+\draw[arr] (caddy.east |- coll.west) -- node[lab,above]{beacons} (coll.west);
+\node[num] at ([xshift=0.33cm,yshift=-0.3cm]caddy.east |- coll.west) {6};
+% (4) SMTP
+\draw[arr] (masto.north) -- node[lab,left=2.4mm]{SMTP\\confirmation} (mail.south);
+\node[num] at ($(masto.north)!0.5!(mail.south)$) {4};
+% (5) confirmation link back to the harness
+\draw[arr] (mail.north) -- (13.85,10.75) -| ([xshift=0.65cm]harness.north);
+\node[lab,fill=fExt] at (7.6,10.75) {confirmation link via Mailpit API (SSH tunnel)};
+\node[num] at (10.4,10.75) {5};
+% (7) access log to CrowdSec
+\draw[arr] (caddy.south) -- node[lab,right=2.4mm]{access log} (crowd.north);
+\node[num] at ($(caddy.south)!0.5!(crowd.north)$) {7};
+% (8) nightly export inputs
+\draw[arr] (coll.south) -- node[lab,right=2.4mm,pos=0.5]{logs} (export.north);
+\draw[arr] (crowd.east) -- node[lab,above]{alerts} (export.west);
+\draw[arr] (masto.east) -- ++(0.17,0) |- (export.east);
+\node[lab,rotate=90] at ([xshift=0.32cm,yshift=-1.55cm]masto.east) {DB tables};
+\node[num] at ($(coll.south)!0.5!(export.north)$) {8};
+% (9) fetch to analysis host, then fan-out
+\draw[arr] (export.south) -- (fetch.north);
+\node[num] at ($(export.south)!0.5!(fetch.north)$) {9};
+\draw[arr] (fetch.south) -- ++(0,-0.27) -| (clf.south);
+\draw[arr] (fetch.south) ++(0,-0.27) -| (det.south);
+\draw[arr] (fetch.south) ++(0,-0.27) -| (tls.south);
+\draw[arr] (ZC.south -| bench.north) -- node[lab,right]{run logs} (bench.north);
+% (10) LLM text, fetched before the browser opens
+\draw[arr] (llm.west) -- ++(-0.7,0) |- (content.east);
+\node[num] at ([xshift=-0.7cm]llm.west) {10};
+\end{tikzpicture}

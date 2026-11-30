@@ -1,0 +1,16 @@
+% Compiles one report diagram on its own page, for export to the demo video (see render_diagrams.py).
+% Usage: pdflatex "\def\DIAG{arch}\input{diagram_wrap.tex}"
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\input{../diagrams/styles.tex}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+\input{../diagrams/\DIAG.tex}
+\end{center}
+\end{document}

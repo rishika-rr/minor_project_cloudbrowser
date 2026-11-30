@@ -1,0 +1,51 @@
+% Fig. 3.x -- detection stack: server-side evidence -> 13 frozen rules in three layers -> subject verdict;
+%             and the parallel behaviour-classifier path over input telemetry
+\begin{tikzpicture}[dg,
+  src/.style={srv,text width=2.85cm},
+  layer/.style={ana,text width=4.95cm,align=left},
+  dec/.style={plain,text width=2.15cm,line width=0.7pt},
+  cls/.style={ana,text width=2.35cm}]
+% ---- evidence
+\node[src] (probe) at (1.55,5.0) {\textbf{Probe check-ins}\\ BotD verdict, webdriver, UA, WebGL, timezone, client IP};
+\node[src] (asn) at (1.55,3.85) {\textbf{ip2asn table} (offline)\\ IP $\rightarrow$ ASN, owner, country};
+\node[src] (login) at (1.55,2.85) {\textbf{Logins and sessions}\\ IP and UA per sign-in (DB)};
+\node[src] (crowd) at (1.55,1.9) {\textbf{CrowdSec alerts}\\ scenarios on the access log};
+\node[src] (act) at (1.55,0.85) {\textbf{Activity tables} (DB)\\ statuses, favourites, follows};
+\node[ztitle=cSrv] (tS) at (0.0,6.1) {Server-side evidence};
+% ---- rule layers
+\node[layer] (lb) at (6.8,4.75) {\textbf{Browser layer}\\
+  F1\ BotD reports automation\\ F2\ \fn{navigator.webdriver} or HeadlessChrome UA\\ F3\ software GPU (SwiftShader) or no WebGL\\ F4\ browser timezone inconsistent with IP country};
+\node[layer] (ln) at (6.8,2.75) {\textbf{Network layer}\\
+  N1\ sign-in IP in a datacentre / hosting ASN\\ N2\ $\geq$3 distinct IPs in a day\\ N3\ one IP shared by $\geq$3 study accounts in a day\\ N4\ CrowdSec alert on an IP the account used};
+\node[layer] (lh) at (6.8,0.65) {\textbf{Behaviour layer}\\
+  B1\ $\geq$6 writes within any 60\,s window\\ B2\ gaps between actions too regular (CV $<$ 0.35)\\ B3\ near-identical first-activity time ($\sigma<$180\,s)\\ B4\ duplicate post text\qquad B5\ $\geq$5 follows in a day};
+\node[ztitle=cAna] (tL) at (4.2,6.15) {13 frozen rules \fn{detect.py}};
+% ---- verdict
+\node[dec] (day) at (10.95,2.75) {\textbf{subject-day flagged}\\ if \emph{any} rule fires};
+\node[dec,draw=cNum] (det) at (13.95,2.75) {\textbf{subject detected}\\ once $K=2$ days\\ are flagged};
+\begin{scope}[on background layer]
+  \node[zone=cSrv,fit=(tS)(probe)(act)] {};
+  \node[zone=cAna,fit=(tL)(lb)(lh)] (ZL) {};
+\end{scope}
+% ---- edges evidence -> layers
+\draw[arr] (probe.east) -- (lb.west |- probe.east);
+\draw[arr] (asn.east) -- node[lab,above,sloped]{country} ([yshift=-0.45cm]lb.west);
+\draw[arr] (asn.east) -- node[lab,below,sloped]{ASN} ([yshift=0.45cm]ln.west);
+\draw[arr] (login.east) -- (login.east -| ln.west);
+\draw[arr] (crowd.east) -- ([yshift=-0.45cm]ln.west);
+\draw[arr] (act.east) -- (act.east -| lh.west);
+% ---- layers -> verdict
+\draw[arr] (lb.east) -| ([xshift=-0.45cm]day.west) -- (day.west);
+\draw[arr] (ln.east) -- node[lab,above]{OR} (day.west);
+\draw[arr] (lh.east) -| ([xshift=-0.45cm]day.west) -- (day.west);
+\draw[arr] (day) -- node[lab,above]{per day} (det);
+% ---- classifier path
+\node[srv,text width=2.85cm] (tel) at (1.55,-1.75) {\textbf{Input telemetry}\\ \fn{[tag, t, x, y, extra]} events\\ from \fn{recorder.js}};
+\node[cls] (win) at (5.05,-1.75) {\textbf{45-s windows}\\ split at gaps $>$10\,s;\\ $\geq$5 events};
+\node[cls] (fea) at (8.1,-1.75) {\textbf{33 features}\\ 23 mouse kinematics\\ + 10 click / key / wheel};
+\node[cls] (mod) at (11.1,-1.75) {\textbf{Frozen model}\\ v1 (or adaptive v2)\\ score $s\in[0,1]$};
+\node[dec,draw=cNum,text width=2.0cm] (wf) at (14.0,-1.75) {\textbf{window flagged}\\ if $s>\tau$};
+\node[ztitle=cAna] (tC) at (0.0,-0.75) {Behaviour classifier path \fn{classifier.py}};
+\draw[arr] (tel) -- (win); \draw[arr] (win) -- (fea); \draw[arr] (fea) -- (mod); \draw[arr] (mod) -- (wf);
+\node[note,below=2pt] at (wf.south) {$\tau$: 95\% of held-out\\ human windows pass};
+\end{tikzpicture}

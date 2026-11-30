@@ -1,0 +1,28 @@
+% Fig. 3.x -- Workload B: life of one burst (one short browser session) for both agent modes
+\begin{tikzpicture}[dg,
+  st/.style={ctrl,text width=2.35cm,minimum height=1.05cm},
+  lp/.style={ana,text width=2.75cm,minimum height=1.2cm},
+  md/.style={font=\sffamily\fontsize{5.6}{6.6}\selectfont,align=left},
+  nv/.style={text=cBot},  lm/.style={text=cLLM}]
+% ---- set-up steps
+\node[st] (s1) at (1.25,2.35) {\textbf{1. burst starts}\\ {\dsm\color{cBot}scripted: fixed grid}\\ {\dsm\color{cLLM}LLM: seeded random}};
+\node[st] (s2) at (4.35,2.35) {\textbf{2. draft post text}\\ {\dsm\color{cLLM}LLM only, before the\\ browser opens}};
+\node[st] (s3) at (7.45,2.35) {\textbf{3. open browser}\\ adapter; inject\\ \fn{recorder.js}};
+\node[st] (s4) at (10.55,2.35) {\textbf{4. probe page}\\ first burst of each\\ visit: BotD + checks};
+\node[st] (s5) at (13.65,2.35) {\textbf{5. restore login}\\ saved session;\\ re-save state};
+\foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5} \draw[arr] (\a) -- (\b);
+% ---- action loop
+\node[lp] (ch) at (6.0,0) {\textbf{choose action}\\ {\dsm\color{cBot}scripted: fixed mix}\\ {\dsm\color{cLLM}LLM: weighted, within\\ daily limits and time left}};
+\node[lp] (ex) at (9.4,0) {\textbf{execute}\\ {\dsm\color{cBot}scripted: \fn{fill()} / \fn{click()}}\\ {\dsm\color{cLLM}LLM: \fn{humanize.py} motion,\\ typing and scrolling}};
+\node[lp] (dw) at (12.8,0) {\textbf{dwell}\\ {\dsm\color{cBot}scripted: fixed 2\,s}\\ {\dsm\color{cLLM}LLM: log-normal,\\ median 2.5\,s (0.8--8\,s)}};
+\draw[arr] (ch) -- (ex); \draw[arr] (ex) -- (dw);
+\draw[arr] (dw.south) -- ++(0,-0.35) -| node[lab,below,pos=0.25]{repeat while more than 6\,s of the burst remain} (ch.south);
+\node[ztitle=cAna] (tl) at (4.15,1.18) {action loop};
+\begin{scope}[on background layer]
+  \node[zone=cAna,fit=(tl)(ch)(dw),inner ysep=9pt] (ZL) {};
+\end{scope}
+\draw[arr] (s5.south) -- ++(0,-0.38) -| (ch.north);
+% ---- end
+\node[st,text width=2.35cm,minimum height=1.2cm] (s6) at (1.25,0) {\textbf{6. end of burst}\\ flush recorder $\rightarrow$\\ collector; save session;\\ close + release};
+\draw[arr] (ZL.west) -- node[lab,above]{time up} (s6.east);
+\end{tikzpicture}

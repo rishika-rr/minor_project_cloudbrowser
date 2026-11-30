@@ -1,0 +1,36 @@
+% Fig. 4.x -- why humanizer v1 failed on cloud browsers and how v2 fixed it (schematic, one-way latency 200 ms)
+\begin{tikzpicture}[dg,x=0.0098cm,
+  tl/.style={line width=0.7pt,draw=black!70},
+  ll/.style={font=\sffamily\fontsize{6.2}{7.2}\selectfont,anchor=east,align=right},
+  snd/.style={->,line width=0.55pt,draw=cLLM},
+  ack/.style={->,line width=0.5pt,draw=black!45,dashed},
+  pt/.style={font=\sffamily\fontsize{6.8}{8}\selectfont\bfseries,anchor=west}]
+\def\xo{0}
+% ================= (a) v1: awaited
+\begin{scope}[yshift=3.1cm]
+  \node[pt] at (-190,1.5) {(a) Humanizer v1: every CDP call awaited};
+  \draw[tl] (0,0.55) -- (1000,0.55); \draw[tl] (0,-0.55) -- (1000,-0.55);
+  \node[ll] at (-8,0.55) {harness}; \node[ll] at (-8,-0.55) {cloud page};
+  \foreach \t in {0,400,800}{
+    \draw[snd] (\t,0.55) -- (\t+200,-0.55);
+    \fill[cLLM] (\t+200,-0.55) circle (1.3pt);}
+  \foreach \t in {200,600}{\draw[ack] (\t,-0.55) -- (\t+200,0.55);}
+  \node[lab,anchor=west,text width=3.1cm,align=left] at (1030,0.15) {one move per round trip:\\ $\approx$2.5 moves/s vs.\ $\approx$100/s\\ for a real hand};
+  \draw[|<->|,line width=0.4pt,black!60] (0,0.85) -- node[lab,above]{round trip 200--400\,ms} (400,0.85);
+\end{scope}
+% ================= (b) v2: pipelined
+\begin{scope}[yshift=0cm]
+  \node[pt] at (-190,1.5) {(b) Humanizer v2/v3: pipelined, not awaited};
+  \draw[tl] (0,0.55) -- (1000,0.55); \draw[tl] (0,-0.55) -- (1000,-0.55);
+  \node[ll] at (-8,0.55) {harness}; \node[ll] at (-8,-0.55) {cloud page};
+  \foreach \t in {0,35,...,770}{\draw[snd,line width=0.45pt] (\t,0.55) -- (\t+200,-0.55);}
+  \foreach \f in {200,216.7,...,990}{\draw[black!55,line width=0.4pt] (\f,-0.55) -- (\f,-0.72);}
+  \node[lab,anchor=north] at (600,-0.75) {page dispatches input once per frame (16.7\,ms, $\leq$60\,Hz)};
+  \draw[|<->|,line width=0.4pt,black!60] (0,0.85) -- node[lab,above]{human schedule kept} (300,0.85);
+  \draw[|<->|,line width=0.4pt,black!60] (0,-1.15) -- node[lab,below]{one-way latency: shifts, does not distort} (200,-1.15);
+  \node[lab,anchor=west,text width=3.1cm,align=left] at (1030,0.15) {inter-event timing\\ preserved; only the frame\\ rate caps the cadence};
+\end{scope}
+% time axis
+\draw[->,line width=0.5pt,black!60] (0,-1.75) -- (1010,-1.75) node[lab,right]{time (ms)};
+\foreach \t in {0,200,400,600,800,1000}{\draw[black!60] (\t,-1.7) -- (\t,-1.8); \node[lab,below] at (\t,-1.8) {\t};}
+\end{tikzpicture}

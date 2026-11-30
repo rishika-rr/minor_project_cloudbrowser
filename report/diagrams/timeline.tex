@@ -1,0 +1,39 @@
+% Fig. 3.x -- study timeline (non-linear date axis: the four test evenings are expanded)
+\begin{tikzpicture}[dg,
+  ev/.style={box,text width=#1,align=center,minimum height=0.55cm}, ev/.default=2.1cm,
+  lane/.style={font=\sffamily\fontsize{6.6}{7.6}\selectfont\bfseries,anchor=west,text=black!70,align=left},
+  tk/.style={draw=black!60,line width=0.5pt},
+  frz/.style={diamond,aspect=1.6,draw=cNum,fill=white,line width=0.7pt,inner sep=0.8pt,
+              font=\sffamily\fontsize{5.6}{6.4}\selectfont\bfseries,text=cNum}]
+\def\dA{2.75}\def\dP{4.45}\def\dQ{6.15}\def\dW{7.75}\def\dX{9.95}\def\dY{12.05}\def\dZ{14.15}
+% ---- axis
+\draw[tk,->] (1.2,0) -- (15.45,0);
+\foreach \x/\l in {\dA/10 Nov,\dP/13 Nov,\dQ/21 Nov,\dW/22 Nov,\dX/23 Nov,\dY/24 Nov,\dZ/25 Nov}{
+  \draw[tk] (\x,0.08) -- (\x,-0.08); \node[lab,below=1pt] at (\x,-0.08) {\l};}
+\draw[white,line width=2.2pt] (3.5,0) -- (3.75,0);
+\draw[tk] (3.45,-0.12) -- (3.55,0.12); \draw[tk] (3.7,-0.12) -- (3.8,0.12);
+\node[lab,anchor=north east] at (15.45,-0.4) {2026};
+% ---- lane labels and separators
+\node[lane] at (-0.25,3.7) {Workload A};
+\node[lane] at (-0.25,2.4) {Workload B};
+\node[lane] at (-0.25,0.95) {Detectors};
+\foreach \y in {3.08,1.62} \draw[black!20,line width=0.4pt] (-0.25,\y) -- (15.45,\y);
+% ---- Workload A
+\node[ctrl,ev=2.6cm] (wa) at (\dA,3.7) {\textbf{registration benchmark}\\ 286 attempts, levels 1/2/4,\\ scaling run 1--16 sessions};
+% ---- Workload B
+\node[srv,ev=2.7cm] (pilot) at ({(\dP+\dQ)/2-0.1},2.4) {\textbf{naive-agent pilot}\\ rules fixed 12 Nov;\\ detection stack live 13 Nov};
+\node[plain,ev=1.75cm,draw=cHum,line width=0.7pt] (cal) at (\dW,2.8) {\textbf{calibration}\\ volunteers V1--V4};
+\node[plain,ev=1.75cm,draw=cLLM,line width=0.7pt] (t1) at (\dW,2.02) {\textbf{Test 1}\\ all 5 browsers};
+\node[plain,ev=1.85cm,draw=cLLM,line width=0.7pt] (t2) at (\dX,2.4) {\textbf{Test 2}\\ Browserbase hits\\ free-tier limit (402)};
+\node[plain,ev=1.85cm,draw=cLLM,line width=0.7pt] (t3) at (\dY,2.4) {\textbf{Test 3}\\ Browserbase skipped};
+\node[plain,ev=1.85cm,draw=cLLM,line width=0.7pt,fill=cLLM!8] (t4) at (\dZ,2.4) {\textbf{Test 4}\\ \textbf{humanizer v3}\\ (maximal effort)};
+% ---- detectors
+\node[frz] (v1) at (\dW-1.0,0.72) {v1};
+\node[frz] (v2) at (\dX+1.05,1.22) {v2};
+\draw[dashedarr] (cal.west) -| (v1.north);
+\draw[dashedarr] (t1.south east) |- ([yshift=0.1cm]v2.west); \draw[dashedarr] (t2.east) -| (v2.north);
+\draw[cNum,line width=0.65pt,->] (v1.east) -- (15.4,0.72);
+\draw[cNum,line width=0.65pt,->] (v2.east) -- (15.4,1.22);
+\node[lab,anchor=south west,text=cNum] at ([xshift=2pt]v1.east) {frozen v1 (calibration data, 19:11, before Test 1 at 19:30) scores Tests 1--4};
+\node[lab,anchor=south west,text=cNum] at ([xshift=2pt]v2.east) {v2 (trained on Tests 1--2) scores Tests 3--4};
+\end{tikzpicture}

@@ -1,0 +1,34 @@
+% Shared TikZ styles for every conceptual diagram in the report (input from main.tex preamble).
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,fit,backgrounds,calc,
+  decorations.pathreplacing,patterns}
+\definecolor{cCtrl}{HTML}{2C5F8A}\definecolor{fCtrl}{HTML}{E4EEF7}
+\definecolor{cBrow}{HTML}{1B7F79}\definecolor{fBrow}{HTML}{E0F2F0}
+\definecolor{cSrv}{HTML}{3C7A2E}\definecolor{fSrv}{HTML}{E8F3E3}
+\definecolor{cAna}{HTML}{B3591B}\definecolor{fAna}{HTML}{FBEBDD}
+\definecolor{cExt}{HTML}{666666}\definecolor{fExt}{HTML}{F2F2F2}
+\definecolor{cHum}{HTML}{009E73}\definecolor{cBot}{HTML}{D55E00}\definecolor{cLLM}{HTML}{0072B2}
+\definecolor{cNum}{HTML}{B22222}
+\tikzset{
+  dg/.style={font=\sffamily\fontsize{6.4}{7.5}\selectfont,>={Latex[length=1.6mm,width=1.15mm]},line cap=round,line join=round},
+  box/.style={draw,rounded corners=1.6pt,align=center,inner sep=2.6pt,line width=0.55pt},
+  ctrl/.style={box,draw=cCtrl,fill=fCtrl},
+  brow/.style={box,draw=cBrow,fill=fBrow},
+  srv/.style={box,draw=cSrv,fill=fSrv},
+  ana/.style={box,draw=cAna,fill=fAna},
+  ext/.style={box,draw=cExt,fill=fExt,dashed},
+  plain/.style={box,draw=black!55,fill=white},
+  zone/.style={draw=#1,rounded corners=3pt,line width=0.6pt,fill=#1!5,inner sep=6pt},
+  ztitle/.style={font=\sffamily\fontsize{7.2}{8.4}\selectfont\bfseries,text=#1,anchor=north west,inner sep=2.5pt,align=left},
+  num/.style={circle,fill=cNum,text=white,font=\sffamily\fontsize{5.6}{6}\selectfont\bfseries,inner sep=0pt,minimum size=3.1mm},
+  arr/.style={->,line width=0.6pt,draw=black!72},
+  darr/.style={<->,line width=0.6pt,draw=black!72},
+  dashedarr/.style={->,line width=0.55pt,draw=black!60,dashed},
+  lab/.style={font=\sffamily\fontsize{5.6}{6.5}\selectfont,text=black!80,inner sep=1pt,align=center},
+  labw/.style={lab,fill=white},
+  note/.style={font=\sffamily\fontsize{5.6}{6.5}\selectfont\itshape,text=black!62,align=center,inner sep=1pt},
+}
+\newcommand{\fn}[1]{{\ttfamily\fontsize{5.6}{6.5}\selectfont #1}}
+\DeclareRobustCommand{\cnum}[1]{\tikz[baseline=-0.65ex]\node[circle,fill=cNum,text=white,
+  font=\sffamily\fontsize{6.2}{6.2}\selectfont\bfseries,inner sep=0pt,minimum size=3.5mm]{#1};}
+\newcommand{\dsub}{\fontsize{5.6}{6.5}\selectfont\mdseries}
+\newcommand{\dsm}{\fontsize{5.6}{6.6}\selectfont}

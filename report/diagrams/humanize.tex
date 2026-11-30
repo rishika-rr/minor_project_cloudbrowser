@@ -1,0 +1,33 @@
+% Fig. 4.x -- humanisation pipeline: volunteer recordings -> aggregate profile -> per-agent generators -> CDP
+\begin{tikzpicture}[dg,
+  gen/.style={ctrl,text width=#1,align=left,minimum height=2.05cm}, gen/.default=3.3cm,
+  v3/.style={text=cLLM,font=\sffamily\fontsize{5.6}{6.6}\selectfont\bfseries}]
+% ---- fitting (offline, once)
+\node[srv,text width=2.55cm] (tele) at (1.4,2.45) {\textbf{Volunteer telemetry}\\ V1, V2, V4 on the\\ calibration day};
+\node[ana,text width=3.0cm] (fit) at (5.0,2.45) {\textbf{\fn{fit\_profile.py}}\\ per volunteer: 21-point\\ quantile curves (5\% steps);\\ volunteers weighted equally};
+\node[ana,text width=2.6cm] (prof) at (8.65,2.45) {\textbf{\fn{human\_profile.json}}\\ aggregate quantiles only\\ (no raw traces stored)};
+\node[ctrl,text width=3.55cm] (per) at (12.95,2.45) {\textbf{\fn{Human(page, agent)}}\\ stable per-agent personality\\ seeded by agent id: speed, tremor,\\ jitter, overshoot, settle, hover};
+\draw[arr] (tele) -- (fit); \draw[arr] (fit) -- (prof);
+\draw[arr] (prof) -- node[lab,below=1pt]{sampled by\\ inverse CDF} (per);
+% ---- generators
+\node[gen=4.05cm] (ptr) at (2.25,-0.15) {\textbf{Pointer}\\
+  duration from a Fitts'-law fit\\ \quad $T=a+b\log_2(1+D/W)$, $W=30$\,px\\ bowed path, velocity peak from profile\\
+  {\dsm\color{cLLM}\textbf{v3:} 8--12\,Hz tremor (0.4--1.3\,px), 1--3\\ corrective sub-moves, micro-pauses,\\ pre-click hover-and-settle}};
+\node[gen=3.25cm] (key) at (6.55,-0.15) {\textbf{Keyboard}\\
+  inter-key gaps from profile\\ (clamped 150--1500\,ms)\\ thinking pauses at word breaks\\ 2.5\% neighbour-key typo,\\ fixed with Backspace};
+\node[gen=3.05cm] (scr) at (10.15,-0.15) {\textbf{Scroll and idle}\\
+  trackpad-like gestures: size,\\ ticks, momentum decay, gaps,\\ occasional scroll-back;\\ pointer drift while reading};
+\node[gen=1.85cm,brow] (clk) at (13.75,-0.15) {\textbf{Click}\\ settle before\\ press; hold from\\ profile minus\\ measured RTT};
+\draw[arr] (per.south) -- ++(0,-0.35) coordinate(b) -| (ptr.north);
+\draw[arr] (b) -| (key.north); \draw[arr] (b) -| (scr.north); \draw[arr] (b) -| (clk.north);
+% ---- dispatch
+\node[ctrl,text width=15.0cm,anchor=west] (sch) at (0.05,-2.2) {\textbf{time-stamped event list}\quad
+  \fn{(t, mouse.move(x,y) | mouse.down/up | wheel(dy) | key.press)}, merged from all generators};
+\node[brow,text width=5.6cm] (dis) at (3.6,-3.55) {\textbf{pipelined CDP dispatch}: events are sent on schedule
+  \emph{without} awaiting each reply; CDP keeps them in order, so latency shifts but does not distort timing};
+\node[srv,text width=5.6cm] (pg) at (11.6,-3.55) {\textbf{page receives the events}, re-sampled to the headless
+  frame rate ($\leq$60\,Hz versus 100--1000\,Hz for a real mouse): the measured sampling-interval gap};
+\foreach \g in {ptr,key,scr,clk} \draw[arr] (\g.south) -- (\g.south |- sch.north);
+\draw[arr] (sch.south -| dis.north) -- (dis.north);
+\draw[arr] (dis) -- node[lab,above]{CDP over WebSocket} (pg);
+\end{tikzpicture}

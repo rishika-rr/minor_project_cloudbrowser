@@ -1,0 +1,58 @@
+% Fig. 3.2 -- Workload A: one registration as a sequence diagram, with the six timed phases
+\begin{tikzpicture}[dg,
+  head/.style={box,text width=1.75cm,minimum height=0.66cm},
+  msg/.style={->,line width=0.55pt,draw=black!80},
+  ret/.style={->,line width=0.5pt,draw=black!60,dashed},
+  ml/.style={lab,above=0.2pt,inner sep=0.6pt},
+  ph/.style={font=\sffamily\fontsize{6.4}{7.4}\selectfont\bfseries,anchor=west,align=left},
+  phs/.style={font=\sffamily\fontsize{5.5}{6.4}\selectfont,anchor=west,align=left,text=black!70}]
+\def\xH{2.75}\def\xA{5.15}\def\xB{7.55}\def\xM{9.95}\def\xP{12.35}\def\yEnd{-10.45}
+% ---- phase bands (drawn first)
+\newcommand{\band}[5]{% y-top, y-bottom, fill, name, sub
+  \fill[#3] (0,#1) rectangle (13.5,#2);
+  \node[ph] at (0.05,{(#1+#2)/2+0.14}) {#4};
+  \node[phs] at (0.05,{(#1+#2)/2-0.2}) {#5};}
+\band{-0.55}{-2.0}{fCtrl}{connect}{\fn{create\_ms + cdp\_ms}}
+\band{-2.0}{-3.75}{white}{load\_form}{TTFB recorded}
+\band{-3.75}{-6.0}{fCtrl}{fill\_submit}{form hold excluded}
+\band{-6.0}{-7.4}{black!7}{mail\_wait}{excluded}
+\band{-7.4}{-9.25}{fCtrl}{confirm\_login}{session saved}
+\band{-9.25}{-10.3}{black!7}{release}{excluded}
+% ---- lifelines
+\foreach \x/\n/\t/\s in {\xH/H/{Harness}/ctrl,\xA/A/{Session API\\(provider)}/brow,\xB/B/{Browser\\(over CDP)}/brow,
+                         \xM/M/{Mastodon\\(via Caddy)}/srv,\xP/P/{Mailpit}/srv}{
+  \node[head,\s] (h\n) at (\x,0) {\textbf{\t}};
+  \draw[black!45,line width=0.5pt,dash pattern=on 2pt off 1.5pt] (h\n.south) -- (\x,\yEnd);}
+% ---- connect
+\draw[msg] (\xH,-0.85) -- node[ml]{\fn{sessions.create()} (REST / SDK)} (\xA,-0.85);
+\draw[ret] (\xA,-1.25) -- node[ml]{session id, CDP URL} (\xH,-1.25);
+\draw[msg] (\xH,-1.7) -- node[ml,pos=0.55]{\fn{connect\_over\_cdp()} over WebSocket} (\xB,-1.7);
+% ---- load_form
+\draw[msg] (\xH,-2.3) -- node[ml]{\fn{goto("/auth/sign\_up")}} (\xB,-2.3);
+\draw[msg] (\xB,-2.7) -- node[ml]{GET \fn{/auth/sign\_up}} (\xM,-2.7);
+\draw[ret] (\xM,-3.1) -- node[ml]{200 sign-up form} (\xB,-3.1);
+\draw[ret] (\xB,-3.5) -- node[ml]{form visible: start form clock} (\xH,-3.5);
+% ---- fill_submit
+\draw[msg] (\xH,-4.05) -- node[ml]{type username, e-mail, password $\times$2; tick agreement} (\xB,-4.05);
+\fill[pattern=north east lines,pattern color=black!35] (\xH-0.12,-4.25) rectangle (\xH+0.12,-4.95);
+\draw[black!55,line width=0.4pt] (\xH-0.12,-4.25) rectangle (\xH+0.12,-4.95);
+\node[lab,anchor=west,text width=3.9cm,align=left] at (\xH+0.2,-4.6) {\textbf{form hold}: wait until $\geq$3.5\,s since render\\ (Mastodon rejects faster submits)};
+\draw[msg] (\xH,-5.2) -- node[ml,pos=0.25]{click ``Sign up''} (\xB,-5.2);
+\draw[msg] (\xB,-5.45) -- node[ml]{POST sign-up} (\xM,-5.45);
+\draw[ret] (\xM,-5.8) -- node[ml]{``check your e-mail''} (\xB,-5.8);
+% ---- mail_wait
+\draw[msg] (\xM,-6.3) -- node[ml]{SMTP confirmation e-mail} (\xP,-6.3);
+\draw[msg] (\xH,-6.7) -- node[ml,pos=0.82]{poll search API (SSH tunnel)} (\xP,-6.7);
+\draw[ret] (\xP,-7.1) -- node[ml,pos=0.82]{confirmation link} (\xH,-7.1);
+% ---- confirm_login
+\draw[msg] (\xH,-7.7) -- node[ml]{open link; sign in} (\xB,-7.7);
+\draw[msg] (\xB,-8.05) -- node[ml]{GET confirm; POST sign-in} (\xM,-8.05);
+\draw[ret] (\xM,-8.45) -- node[ml]{home timeline} (\xB,-8.45);
+\draw[msg] (\xH,-8.75) -- ++(0.45,0) -- ++(0,-0.3) -- node[lab,above=1pt,pos=0.0,anchor=south west,xshift=0.5cm]{save storage state \fn{state/<user>.json} (reused by Workload B)} (\xH+0.05,-9.05);
+% ---- release
+\draw[msg] (\xH,-9.55) -- node[ml]{close (disconnect)} (\xB,-9.55);
+\draw[msg] (\xH,-9.95) -- node[ml,pos=0.62]{release session (stops billing)} (\xA,-9.95);
+% ---- provider_ms brace
+\draw[decorate,decoration={brace,amplitude=5pt},line width=0.5pt,draw=black!70] (13.65,-0.55) -- (13.65,-10.3)
+  node[midway,right=6pt,lab,text width=1.75cm,align=left]{\textbf{provider\_ms}\\ = total\\ $-$ form hold\\ $-$ mail wait\\ $-$ release\\[3pt] shaded rows\\ are not charged\\ to the provider};
+\end{tikzpicture}
