@@ -44,3 +44,20 @@ data/
 
 config/volunteers.json
 config/volunteer_logins.json
+
+# Report build files (main.pdf is committed)
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.lof
+report/*.lot
+report/*.out
+report/*.toc
+report/build.out
+
+# Demo video: voice recordings, captures and rendered video stay local
+report/demo/audio/
+report/demo/build/
+report/demo/out/

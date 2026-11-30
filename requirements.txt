@@ -6,3 +6,12 @@ steel-sdk
 hyperbrowser
 anthropic
 google-genai
+# analysis
+numpy
+scipy
+scikit-learn
+joblib
+matplotlib
+# demo video
+pillow
+imageio-ffmpeg
