@@ -19,9 +19,9 @@ physiological tremor (~8-12 Hz sinusoid along the path), 1-3 corrective sub-move
 mid-move micro-pauses, pre-click hover-and-settle, and much wider per-agent personalities (speed, tremor,
 jitter, overshoot, impulsiveness) so the agents feel like different people.
 
-KNOWN, IRREDUCIBLE LIMITATIONS (report these - what humanization CANNOT fix from a cloud browser):
-  1. Input cadence is capped at the headless frame rate (~60 Hz); real devices report at 100-1000 Hz. This
-     bounds speed_p90, dt_median and high-frequency jerk - the hardest tell.
+KNOWN LIMITATIONS (report these):
+  1. Input cadence follows the headless frame rate (~60 Hz); real devices report at 100-1000 Hz. This sets dt_median.
+     It does not cap pointer speed, which depends on the distance moved per frame.
   2. Added tremor/noise is synthetic; it lacks a real hand's physiological-tremor spectrum and sensor
      quantization.
   3. Motion is open-loop (moves to known coordinates); there is no real visual-feedback correction loop.

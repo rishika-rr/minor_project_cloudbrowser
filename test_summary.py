@@ -12,6 +12,7 @@ from pathlib import Path
 
 OUT = Path(__file__).parent / "results" / "classifier"
 DAYS = [("Day 1 (22 Nov)", "windows_test1.csv"), ("Day 2 (23 Nov)", "windows_test2.csv")]
+DATE = {"windows_test1.csv": "2026-11-22", "windows_test2.csv": "2026-11-23"}      # keep only that evening's rows
 PROVIDERS = ["local", "browserless", "steel", "browserbase", "hyperbrowser"]
 THIN = 10               # fewer than this many windows on a day = too thin to trust (Browserbase free-tier 402)
 
@@ -24,7 +25,7 @@ def rates(model):
         if not p.exists():
             continue
         for r in csv.DictReader(p.open(encoding="utf-8")):
-            if r["model"] != model or r["label"] not in ("naive", "humanized"):
+            if r["model"] != model or r["label"] not in ("naive", "humanized") or r["day"] != DATE[fname]:
                 continue
             a = agg[day][(r["group"], r["label"])]
             a[0] += int(r["flagged"]); a[1] += 1

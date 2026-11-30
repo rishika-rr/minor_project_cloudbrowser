@@ -6,8 +6,8 @@ What each provider's browser reveals to the website, independent of how the agen
 
 | Provider | Check-ins | BotD says bot (F1) | webdriver / headless UA (F2) | Software GPU (F3) | Timezone vs IP mismatch (F4) | Datacenter IP (N1) | Reported OS | Timezone | IP country | Classifier: humanized flagged (D1 / D2) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| local | 277 | 100% | 100% | 100% | 100% | 100% | Linux (100%) | UTC (100%) | US (100%) | 3% / 4% |
-| browserless | 275 | 100% | 100% | 100% | 100% | 100% | Linux (100%) | UTC (100%) | US (100%) | 5% / 7% |
+| local | 277 | 100% | 100% | 100% | 100% | 100% | Linux (100%) | UTC (100%) | US (100%) | 2% / 4% |
+| browserless | 275 | 100% | 100% | 100% | 100% | 100% | Linux (100%) | UTC (100%) | US (100%) | 2% / 7% |
 | steel | 274 | 0% | 0% | 0% | 35% | 52% | Linux (100%) | America/New_York (99%) | US (65%), GB (33%) | 2% / 2% |
 | browserbase | 105 | 0% | 0% | 0% | 0% | 100% | Linux (100%) | America/Los_Angeles (100%) | US (100%) | 2% / 0% * |
 | hyperbrowser | 268 | 0% | 0% | 100% | 100% | 100% | Linux (100%) | America/Los_Angeles (100%) | GB (100%) | 0% / 0% |

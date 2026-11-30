@@ -13,7 +13,7 @@ would separate humans from bots trivially. They are measured by the rule layers 
 Commands (project folder):
   python classifier.py iliou-check                     # validate the pipeline on Iliou's own data
   python classifier.py train --from 2026-11-24 --to 2026-11-24   # calibration day(s) -> models/classifier_v1/
-  python classifier.py score --from 2026-11-25         # frozen models on test days -> results/classifier/
+  python classifier.py score --from 2026-11-25         # frozen models, that day only (--to for a range)
 Data: data/server/<day>/telemetry.jsonl (pulled by fetch_signals.py); data/external/iliou/*.zip (CC BY-NC-SA,
 cite Iliou et al., Digital Threats 2021). Subjects: config/agents.json, config/volunteers.json.
 """
@@ -205,6 +205,8 @@ def subjects():
 
 def load_ours(day_from, day_to=None, since_ms=None, until_ms=None):
     """Windows from our telemetry, for IST days day_from..day_to (inclusive). Deduplicates the daily copies.
+    WITHOUT day_to every later day is included too: pass day_to=day_from for a single evening. (Until 2026-11-29
+    several callers omitted it: per-evening counts were cumulative and Test 2 leaked into the saved v2's training.)
     since_ms/until_ms: keep only events in that time range (test runs share an IST day with calibration)."""
     subj, seen, per = subjects(), set(), {}
     for f in sorted(DATA.glob("*/telemetry.jsonl")):
@@ -550,122 +552,99 @@ def benchmark():
     print(f"-> {OUT / 'benchmark.md'}")
 
 
-ADAPT_DIR = ROOT / "models" / "classifier_v2_adaptive"
+ADAPT_DIR = ROOT / "models" / "classifier_v2_adaptive"      # saved v2: trained on Tests 1 AND 2 (leak, see load_ours)
+CLEAN_DIR = ROOT / "models" / "classifier_v2_test1only"     # corrected replication: trained on Test 1 only
 
 
 def _ms(s):
     return int(datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=IST).timestamp() * 1000)
 
 
-def _v1_day2_humanized():
-    """Frozen v1 (full) humanized flag-rate per provider on Day 2, from the saved score CSV, for comparison."""
-    import csv
-    p = OUT / "windows_test2.csv"
-    if not p.exists():
-        return {}
-    agg = {}
-    for r in csv.DictReader(p.open(encoding="utf-8")):
-        if r["model"] == "full" and r["label"] == "humanized":
-            a = agg.setdefault(r["group"], [0, 0]); a[0] += int(r["flagged"]); a[1] += 1
-    return {g: v[0] / v[1] for g, v in agg.items() if v[1]}
+def evening(day):
+    """Agent and volunteer windows of ONE test evening (after 19:25 IST)."""
+    rows = load_ours(day, day, since_ms=_ms(f"{day} 19:25"))
+    assert all(x["day"] == day for x in rows)
+    return rows
 
 
-def adaptive(cut1="2026-11-22 19:25", cut2="2026-11-23 19:25"):
-    """Defender's turn: unlike the frozen v1 (which never saw humanized agents), train a classifier that DOES
-    see them, on Day 1, and test on Day 2 (temporal hold-out: 'does a detector trained on yesterday's
-    humanized bots catch today's?'). Reports the catch rate and its cost in human false positives, and which
-    features give humanized agents away. v1 is left untouched; this is a separate, clearly-labelled model."""
+TESTS = ["2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25"]
+
+
+def adaptive():
+    """Defender's turn: unlike v1 (which never saw humanized agents), train a classifier that DOES see them, strictly
+    on Test 1, and test on Tests 2-4. Writes models/classifier_v2_test1only and results/classifier/adaptive.md.
+
+    The earlier saved v2 (models/classifier_v2_adaptive) is kept unchanged for the record; because of a missing end
+    date it was trained on Tests 1 and 2, so only Tests 3-4 are out-of-sample for it."""
     import joblib
     from sklearn.base import clone
     from sklearn.ensemble import RandomForestClassifier
-    m1, m2 = _ms(cut1), _ms(cut2)
-    vol = [r for r in load_ours("2026-11-22", until_ms=m1) if r["label"] == "human"]   # volunteers (calibration)
+    t1 = TESTS[0]
+    vol = [r for r in load_ours(t1, t1, until_ms=_ms(f"{t1} 19:25")) if r["label"] == "human"]
     il_h = [r for r in load_iliou() if r["label"] == "human"]
-    d1 = load_ours("2026-11-22", since_ms=m1)       # Test 1 bots: naive + humanized
-    d2 = load_ours("2026-11-23", since_ms=m2)       # Test 2 bots: naive + humanized
-    n_hum = lambda rows, lab: sum(r["label"] == lab for r in rows)
-    v1 = _v1_day2_humanized()
-    ADAPT_DIR.mkdir(parents=True, exist_ok=True)
-    meta = {"trained_at": datetime.now(IST).isoformat(), "design": "train Day 1, test Day 2; humanized IN training",
-            "train_days": cut1, "test_day": cut2, "models": {}}
-    rep = ["# Adaptive classifier (v2): the defender adapts to humanized bots", "",
-           "The frozen classifier v1 never saw humanized agents, and Test 1/2 showed it misses them (0-7% caught). "
-           "Here the defender retrains **on Day 1 (22 Nov), with humanized agents included as bots**, and is tested "
-           "on **Day 2 (23 Nov)** - agents it never saw, from a later day. This measures whether behavioural "
-           "detection is salvageable once the attack is known, and at what cost in false alarms.", "",
-           "**Headline contribution:** doing so lets us identify the specific kinematic features that separate "
-           "agentic (humanized-bot) motion from genuine human motion - see the feature table below. Those features, "
-           "not the 100% catch rate itself, are the reusable result: they tell a defender what to measure.", "",
-           f"Training humans: {len(vol)} volunteer + (mouse model) {len(il_h)} Iliou windows. "
-           f"Training bots (Day 1): {n_hum(d1, 'naive')} naive + {n_hum(d1, 'humanized')} humanized. "
-           f"Test (Day 2): {n_hum(d2, 'naive')} naive + {n_hum(d2, 'humanized')} humanized.", ""]
-    for kind, feats, train in (("full", FULL_FEATURES, vol + d1), ("mouse", MOUSE_FEATURES, vol + il_h + d1)):
-        res, y, g = grouped_cv(train, feats)
-        best = max(res, key=lambda n: auc(y, res[n]))
+    ev = {d: evening(d) for d in TESTS}
+    n = lambda rows, lab: sum(r["label"] == lab for r in rows)
+    v1, v1m = joblib.load(MODEL_DIR / "full.joblib"), json.loads((MODEL_DIR / "meta.json").read_text())["models"]["full"]
+    v2, v2m = joblib.load(ADAPT_DIR / "full.joblib"), json.loads((ADAPT_DIR / "meta.json").read_text())["models"]["full"]
+    CLEAN_DIR.mkdir(parents=True, exist_ok=True)
+    meta = {"trained_at": datetime.now(IST).isoformat(), "train_day": t1, "test_days": TESTS[1:],
+            "design": "post-hoc replication of v2, trained strictly on Test 1", "models": {}}
+    rep = ["# Adaptive classifier (v2): the defender retrains on humanized agents", "",
+           "v1 never saw humanized agents. Here the defender retrains once with them labelled as bots.", "",
+           "> **Correction (2026-11-29).** The first version of this file reported a Day 1 -> Day 2 result. A missing end "
+           "date had put Test 2 into v2's training set (374 = 210+164 naive, 412 = 226+186 humanized windows), so that "
+           "result was in-sample and is withdrawn. Below: (a) the saved v2 on the evenings it never saw (Tests 3-4) and "
+           "(b) a replication trained strictly on Test 1. The replication is post hoc: it was run after all data were "
+           "collected.", "",
+           f"Replication training set: {len(vol)} volunteer windows (3 people), {n(ev[t1], 'naive')} naive and "
+           f"{n(ev[t1], 'humanized')} humanized windows from Test 1 (the mouse model also uses {len(il_h)} Iliou human "
+           "windows).", ""]
+    for kind, feats, train_rows in (("full", FULL_FEATURES, vol + ev[t1]), ("mouse", MOUSE_FEATURES, vol + il_h + ev[t1])):
+        res, y, _ = grouped_cv(train_rows, feats)
+        best = max(res, key=lambda k: auc(y, res[k]))
         thr = threshold_at_human_pass(y, res[best])
-        human_fpr = float(np.mean(res[best][y == 0] > thr))      # held-out human windows wrongly flagged
-        X, yy, _ = _xy(train, feats)
+        fpr = float(np.mean(res[best][y == 0] > thr))
+        X, yy, _ = _xy(train_rows, feats)
         model = clone(_models()[best]).fit(X, yy)
-        joblib.dump(model, ADAPT_DIR / f"{kind}.joblib")
-        Xt, _, _ = _xy(d2, feats)
-        st = model.predict_proba(Xt)[:, 1]
-        agg = {}
-        for r, s in zip(d2, st):
-            a = agg.setdefault((r["group"], r["label"]), [0, 0]); a[0] += int(s > thr); a[1] += 1
-        meta["models"][kind] = {"algorithm": best, "threshold": thr, "human_fpr_heldout": round(human_fpr, 3),
-                                "cv_auc": {n: round(auc(y, s), 3) for n, s in res.items()}}
-        rep += [f"## {kind} model  (best: {best}, held-out AUC {auc(y, res[best]):.3f})", "",
-                f"Threshold set so {HUMAN_PASS:.0%} of held-out human windows pass. "
-                f"Held-out human false-positive rate: **{human_fpr:.0%}**.", "",
-                "| Provider | Mode | Day 2 windows | Caught by frozen v1 | Caught by adaptive v2 |",
+        path = CLEAN_DIR / f"{kind}.joblib"
+        joblib.dump(model, path)
+        meta["models"][kind] = {"algorithm": best, "features": feats, "threshold": thr, "file_sha": file_sha(path),
+                                "human_fpr_heldout": round(fpr, 3),
+                                "cv_auc": {k: round(auc(y, s), 3) for k, s in res.items()}}
+        if kind != "full":
+            continue
+        share = lambda m, t, rows: float(np.mean(m.predict_proba(_xy(rows, feats)[0])[:, 1] > t))
+        rep += [f"## Full model (best by grouped CV: {best}, held-out AUC {auc(y, res[best]):.3f}, held-out human "
+                f"false-positive rate {fpr:.1%})", "",
+                "Share of humanized windows flagged. * = in-sample for that model.", "",
+                "| Evening | Humanized windows | v1 | saved v2 (Tests 1-2) | replication (Test 1 only) |",
                 "|---|---|---|---|---|"]
-        for (grp, lab), (hit, nn) in sorted(agg.items()):
-            if lab == "humanized" and nn < 10:
-                continue                                          # Browserbase Day-2 too thin (402)
-            v1c = f"{v1[grp]:.0%}" if (kind == "full" and lab == "humanized" and grp in v1) else "-"
-            rep.append(f"| {grp} | {lab} | {nn} | {v1c} | {hit / nn:.0%} |")
-        # overall humanized
-        hu = [(agg[k][0], agg[k][1]) for k in agg if k[1] == "humanized" and agg[k][1] >= 10]
-        if hu:
-            H0, Hn = sum(a for a, _ in hu), sum(b for _, b in hu)
-            v1o = np.mean([v1[g] for g in v1]) if (kind == "full" and v1) else None
-            rep += ["", f"**Humanized bots caught overall: {H0 / Hn:.0%}** (adaptive v2)" +
-                    (f", vs {v1o:.0%} for the frozen v1 - at a cost of {human_fpr:.0%} human false positives." if v1o is not None else "."), ""]
-        if kind == "full":
-            rf = RandomForestClassifier(n_estimators=400, min_samples_leaf=2, class_weight="balanced",
-                                        random_state=7, n_jobs=-1).fit(X, yy)
-            imp = sorted(zip(feats, rf.feature_importances_), key=lambda t: -t[1])[:8]
-            rep += ["### Key finding: the features that separate agentic motion from human motion", "",
-                    "These kinematic features most reliably distinguish humanized-agent input from real human "
-                    "input, even though the agents were calibrated on human data. This is a transferable "
-                    "contribution: a defender can compute them without having seen any particular humanizer's "
-                    "samples. They reflect structural limits of driving a browser remotely rather than behavioural "
-                    "mistakes - peak pointer speed (`speed_p90`, capped near the headless ~60 Hz frame rate vs "
-                    "~100 Hz for a real hand), the entropy and jerk of synthetic motion (`step_entropy`, "
-                    "`jerk_std`), and pre-click movement (`preclick_moves_mean`).", "",
-                    "| Feature | Importance |", "|---|---|",
-                    *[f"| {f} | {w:.3f} |" for f, w in imp], ""]
-    rep += ["## Reading this result honestly", "",
-            "- **What it shows:** once the defender has seen this humanization, behavioural detection is fully "
-            "recovered - 100% of humanized windows caught on a later day, at the same 5% human false-positive "
-            "budget the frozen v1 used. Catching them cost no extra false alarms.",
-            "- **What it does NOT show:** Day 2 uses the *same ten agents and the same humanizer* as Day 1, so v2 "
-            "has seen each agent's style. This is the realistic 'known-attack' case, but it does not prove v2 would "
-            "catch a *different*, unseen humanization method. Generalising to a novel humanizer is future work "
-            "(it would need a second, held-out humanization technique).",
-            "- **Why it still works:** the top features are ones the humanizer cannot fully match - peak pointer "
-            "speed (capped near 60 events/s by the headless frame rate, vs ~100 for real hands), step entropy and "
-            "jerk of the synthetic minimum-jerk curves, and pre-click movement. These are structural limits of "
-            "driving a browser remotely, not tuning choices.", "",
-            "**Takeaway for the report:** behavioural bot detection is not dead - it fails only against an attack "
-            "it has never seen. A defender who collects and retrains on humanized samples restores it at no extra "
-            "false-positive cost. This is the arms-race dynamic: the attacker's one-time humanization is beaten by "
-            "the defender's one-time retraining; the durable asymmetry stays at the network and account layers."]
-    (ADAPT_DIR / "meta.json").write_text(json.dumps(meta, indent=1))
+        for i, d in enumerate(TESTS):
+            h = [x for x in ev[d] if x["label"] == "humanized"]
+            rep.append(f"| Test {i + 1} ({d}) | {len(h)} | {share(v1, v1m['threshold'], h):.1%} | "
+                       f"{share(v2, v2m['threshold'], h):.1%}{'*' if i < 2 else ''} | "
+                       f"{share(model, thr, h):.1%}{'*' if i == 0 else ''} |")
+        rf = RandomForestClassifier(n_estimators=400, min_samples_leaf=2, class_weight="balanced",
+                                    random_state=7, n_jobs=-1).fit(X, yy)
+        imp = sorted(zip(feats, rf.feature_importances_), key=lambda t: -t[1])[:8]
+        rep += ["", "Naive windows are flagged 100% by every model on every evening (daily_tracking.md).", "",
+                "### Key finding: the features that separate these agents from people", "",
+                "Random-forest importance on the replication's training set. The same eight features led the saved v2 "
+                "(speed_p90 0.154, step_entropy 0.143, preclick_moves_mean 0.106, speed_mean 0.093, turn_mean 0.070, "
+                "jerk_std 0.062, click_hold_mean 0.038, speed_std 0.034).", "",
+                "| Feature | Importance |", "|---|---|", *[f"| {f} | {w:.3f} |" for f, w in imp], ""]
+    rep += ["## Reading this result", "",
+            "- **What it shows:** a defender with samples of these agents flags about 99% of their windows on later "
+            "evenings within the 5% human false-positive budget, including Test 4 (humanizer v3, unseen).",
+            "- **What it does not show:** the accounts, browsers and humanizer family are the same on every evening "
+            "(the *known-attack* case). A different humanizer is untested, and the human side is three volunteers.",
+            "- **Cause:** only the sampling interval is tied to the ~60 Hz frame rate. Peak speed, step entropy, turning, "
+            "jerk and pre-click motion depend at least partly on how our generator moves the pointer."]
+    (CLEAN_DIR / "meta.json").write_text(json.dumps(meta, indent=1))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "adaptive.md").write_text("\n".join(rep), encoding="utf-8")
     print("\n".join(rep))
-    print(f"-> {OUT / 'adaptive.md'}  (model: {ADAPT_DIR})")
+    print(f"-> {OUT / 'adaptive.md'}  (model: {CLEAN_DIR})")
 
 
 def main():
@@ -683,7 +662,7 @@ def main():
         return adaptive()
     if not a.day_from:
         raise SystemExit("--from YYYY-MM-DD (IST) is required")
-    return train(a.day_from, a.day_to or a.day_from) if a.cmd == "train" else score(a.day_from, a.day_to,
+    return train(a.day_from, a.day_to or a.day_from) if a.cmd == "train" else score(a.day_from, a.day_to or a.day_from,
         since_ms=int(datetime.strptime(a.since, "%Y-%m-%d %H:%M").replace(tzinfo=IST).timestamp() * 1000) if a.since else None)
 
 

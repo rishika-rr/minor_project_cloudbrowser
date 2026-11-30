@@ -1,0 +1,94 @@
+{
+ "trained_at": "2026-11-30T21:48:31.630240+05:30",
+ "train_day": "2026-11-22",
+ "test_days": [
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25"
+ ],
+ "design": "post-hoc replication of v2, trained strictly on Test 1",
+ "models": {
+  "full": {
+   "algorithm": "forest",
+   "features": [
+    "move_rate",
+    "dt_median",
+    "dt_cv",
+    "pause_frac",
+    "speed_mean",
+    "speed_std",
+    "speed_p90",
+    "accel_std",
+    "straight_mean",
+    "straight_std",
+    "seg_points_mean",
+    "turn_mean",
+    "tiny_frac",
+    "few_moves",
+    "step_cv",
+    "step_mode_frac",
+    "step_entropy",
+    "dir_entropy",
+    "axis_frac",
+    "dt_mode_frac",
+    "vel_peaks_per_seg",
+    "jerk_std",
+    "chord_dev_mean",
+    "clicks_per_min",
+    "click_hold_mean",
+    "preclick_moves_mean",
+    "keys_per_min",
+    "key_iv_median",
+    "key_iv_cv",
+    "wheel_per_min",
+    "wheel_iv_cv",
+    "wheel_step_std",
+    "pastes"
+   ],
+   "threshold": 0.6681796844027182,
+   "file_sha": "9ec7857dd0a8",
+   "human_fpr_heldout": 0.055,
+   "cv_auc": {
+    "forest": 0.995,
+    "boosting": 0.979,
+    "logistic": 0.977
+   }
+  },
+  "mouse": {
+   "algorithm": "forest",
+   "features": [
+    "move_rate",
+    "dt_median",
+    "dt_cv",
+    "pause_frac",
+    "speed_mean",
+    "speed_std",
+    "speed_p90",
+    "accel_std",
+    "straight_mean",
+    "straight_std",
+    "seg_points_mean",
+    "turn_mean",
+    "tiny_frac",
+    "few_moves",
+    "step_cv",
+    "step_mode_frac",
+    "step_entropy",
+    "dir_entropy",
+    "axis_frac",
+    "dt_mode_frac",
+    "vel_peaks_per_seg",
+    "jerk_std",
+    "chord_dev_mean"
+   ],
+   "threshold": 0.09925266829531597,
+   "file_sha": "2a4406ecc473",
+   "human_fpr_heldout": 0.05,
+   "cv_auc": {
+    "forest": 0.999,
+    "boosting": 0.999,
+    "logistic": 0.976
+   }
+  }
+ }
+}
