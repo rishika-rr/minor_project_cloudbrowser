@@ -227,15 +227,15 @@ writes fluent, varied posts on demand, so repeated or templated text is no longe
 the \emph{cloud browser}: a service that runs real Chromium instances in its own datacentre and hands the customer
 a Chrome DevTools Protocol (CDP)~\cite{cdp} endpoint, so that one small script can drive many real browsers.
 
-Cloud browsers are attractive to an automation operator for four practical reasons, each of which this project
-measures. They remove the local compute ceiling: in our scaling run a local Chromium host stopped scaling at
-eight parallel sessions and reached 97\% CPU at sixteen, while the same client driving a cloud browser stayed
-below 33\% CPU. They offer managed stealth: a local headless browser announces itself through
-\code{navigator.webdriver}, a \emph{HeadlessChrome} user-agent and a software GPU, whereas two of the four
-providers exposed none of these. They provide many egress addresses: Browserless used 173 and Steel 150 distinct IP addresses across our probe check-ins. And they cost nothing to start with, since every provider offers a free tier. The same
-properties make them a convenient substrate for running human-looking accounts at scale, and the same market also
-has legitimate uses (testing, scraping, and LLM-driven web agents~\cite{zhou2024webarena}). This dual use is why a
-controlled, quantitative measurement is useful to defenders.
+Cloud browsers attract automation operators for four reasons, each measured here. They remove the local compute
+ceiling (in our scaling run a local host stopped scaling at eight sessions and reached 97\% CPU at sixteen, while
+driving a cloud browser kept it below 33\%); they offer managed stealth (two of the four providers exposed none of
+the usual headless tells); they provide many egress addresses (Browserless used 173 and Steel 150); and every
+provider has a free tier. The same market has legitimate uses such as testing and LLM web
+agents~\cite{zhou2024webarena}, which is why a controlled measurement is useful to defenders. Defenders need to
+know which signals still expose an attacker who rents cloud browsers, writes posts with an LLM and calibrates input
+on a handful of real users, and whether behavioural detection can be restored---measured on a platform we
+control, with identical instrumentation for humans and agents and detectors frozen before testing.
 
 \Cref{fig:overview} summarises the study. Three kinds of account---real people, a deliberately simple scripted
 bot, and an LLM-driven agent whose input is sampled from the real people---act on the same self-hosted Mastodon
@@ -252,29 +252,11 @@ account with the same evidence. Braces mark where each research question is answ
 \label{fig:overview}
 \end{figure}
 
-\section{Problem Statement}
-Defenders need to know whether today's cheap attacker tooling breaks their detectors, and which signals survive.
-Specifically: given an attacker who rents cloud browsers, writes posts with an LLM and calibrates mouse, keyboard
-and scrolling on a handful of real users, (a)~which cloud browser serves that attacker best and at what cost in
-speed and reliability, (b)~which layers of a typical detection stack still catch the resulting agents, and
-(c)~whether behavioural detection can be restored and, if so, which behavioural features carry the signal. These
-questions must be answered on a platform we control, with identical instrumentation for humans and agents, and
-with detectors frozen before testing so that the evaluation is fair.
-
-\section{Objectives}
-\begin{enumerate}[leftmargin=1.6em,itemsep=0.1em]
-  \item Build a reproducible, self-hosted social-media testbed (Mastodon on an Azure VM) with server-side
-  instrumentation that observes humans and agents identically.
-  \item Integrate four cloud-browser providers and a local control behind a single adapter, and benchmark them
-  with an identical registration script on latency, reliability, concurrency, integration cost and stealth.
-  \item Build scripted and LLM-driven agents, the latter with input sampled from a profile fitted to volunteers.
-  \item Implement a layered detector (thirteen rules over browser, network and behaviour evidence) and a
-  behaviour classifier benchmarked against published work, and freeze both before testing.
-  \item Run multi-evening tests, quantify what each layer catches, and identify the behavioural features that
-  still separate agents from humans when humanisation is pushed to its limit.
-\end{enumerate}
-
-\section{Research Questions}
+\section{Objectives and Research Questions}
+The objectives are to (i)~build a self-hosted Mastodon testbed that observes humans and agents identically;
+(ii)~benchmark four cloud browsers and a local control behind one adapter; (iii)~build scripted and LLM-driven
+agents, the latter with input sampled from volunteers; (iv)~implement a layered rule detector and a behaviour
+classifier, frozen before testing; and (v)~measure what each layer catches over several evenings. They answer:
 \begin{description}[leftmargin=2.6em,labelwidth=2.2em,labelsep=0.4em,style=sameline,itemsep=0.15em]
   \item[RQ1] How do cloud-browser providers compare with a local browser, and with each other, on reliability,
   latency, concurrency, integration effort and fingerprint exposure?
@@ -286,40 +268,26 @@ with detectors frozen before testing so that the evaluation is fair.
 \end{description}
 
 \section{Scope and Ethics}
-All experiments ran against a Mastodon instance that we deployed and administered; no public platform, third-party
-account or real user population was targeted. Registration and activity used throw-away accounts on our own server,
-and all confirmation e-mail was captured by a local mail sink, so no external mailbox was contacted. Four student
-volunteers each used the site for one short session after being told what was recorded; the recorder stores the
-timing and position of input events but never the content of keystrokes, and volunteers appear only as V1--V4. No
-evasion technique is applied to any system outside the testbed; the attacker techniques studied here are those
-already offered commercially by the providers, and the results are reported from the defender's point of view.
+All experiments ran on a Mastodon instance we deployed; no public platform, third-party account or real user
+population was targeted. Accounts were throw-away, confirmation e-mail stayed in a local mail sink, and four
+student volunteers used the site for one short session each after being told what was recorded. The recorder
+stores the timing and position of input events, never keystroke content, and volunteers appear only as V1--V4.
+The attacker techniques studied are those the providers already sell, and results are reported for defenders.
 
-\section{Contributions}
-\begin{enumerate}[leftmargin=1.6em,itemsep=0.1em]
-  \item An open, reproducible cloud-browser testbed on self-hosted Mastodon in which a single provider adapter
-  (two functions) abstracts five browser environments, so every comparison uses identical scripts.
+\section{Contributions and SDG Alignment}
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.05em]
+  \item A reproducible testbed on self-hosted Mastodon in which one provider adapter abstracts five browser
+  environments, so every comparison uses identical scripts.
   \item A per-phase registration benchmark and a nine-metric Browser Evaluation Matrix with a weight-sensitivity
   analysis, showing that reliability under the free tier, not raw speed, separates providers.
-  \item A layered server-side detector (13 frozen rules) and a behaviour classifier that matches the published
-  mouse-dynamics baseline of Iliou~et~al.~\cite{iliou2021} on its own data.
-  \item Evidence that LLM-driven, human-calibrated agents defeat behaviour-based detection but remain visible
-  through provider fingerprint and network origin; and identification of the behavioural features that let a retrained detector flag about 99\% of later windows from the same agent family, including the strongest humanizer tried.
+  \item A layered detector (13 frozen rules) and a behaviour classifier that matches the mouse-dynamics baseline of
+  Iliou~et~al.~\cite{iliou2021} on its own data.
+  \item Evidence that LLM-driven, human-calibrated agents defeat behaviour-based detection but stay visible through
+  provider fingerprint and network origin, and the behavioural features that let a once-retrained detector flag
+  about 99\% of later windows from the same agent family.
 \end{enumerate}
-
-\section{SDG Contribution}
-The project maps to two United Nations Sustainable Development Goals. \textbf{SDG~9 (Industry, Innovation and
-Infrastructure)}: it contributes a reproducible, free-tier-only method for benchmarking cloud automation
-infrastructure that others can repeat at no cost. \textbf{SDG~16 (Peace, Justice and Strong Institutions),
-target~16.10}: by measuring which signals still expose automated accounts, it informs defences that protect the
-integrity of public online discussion against coordinated inauthentic activity. The work is a controlled
-measurement study, not a deployed defence, and is presented as such.
-
-\section{Report Organisation}
-\Cref{ch:background} reviews the enabling technologies and related work. \Cref{ch:method} presents the system
-architecture, the two workloads, the detection stack, the classifier and the evaluation methodology.
-\Cref{ch:impl} describes the implementation, including the provider adapter, the testbed deployment, the
-humanisation pipeline and the engineering problems that were solved. \Cref{ch:results} reports and discusses the
-results, and \Cref{ch:conclusion} concludes with answers to the research questions and future work.
+The work supports \textbf{SDG~9} (a free, repeatable method for benchmarking cloud automation infrastructure) and
+\textbf{SDG~16, target~16.10} (evidence for defences that protect the integrity of public online discussion).
 
 % ================================================================= CH 2
 \chapter{Background and Related Work}
@@ -347,15 +315,12 @@ fingerprint~\cite{ja4} that depends on the TLS library and its configuration; be
 browser itself, a network proxy that merely forwards the connection cannot change it.
 
 \section{Social Bot Detection}
-Ferrara~et~al.~\cite{ferrara2016} describe how social bots infiltrate discussion and the feature families used to
-detect them: account metadata, content, network structure, timing and sentiment. Cresci~et~al.~\cite{cresci2017}
-showed a paradigm shift in which newer ``social spambots'' imitate humans closely enough to evade both human
-annotators and contemporary detectors, and Cresci's decade review~\cite{cresci2020} argues that detection is an
-adversarial arms race in which each detector should be evaluated against the next generation of bots rather than
-the last. Two consequences shape this project: a detector must be frozen before it is tested against a new attack,
-and the interesting question is which signals survive an adaptive attacker, not how well a detector fits yesterday's
-bots. Server-side tools such as CrowdSec~\cite{crowdsec} add network-level evidence by matching access-log
-behaviour against shared attack scenarios.
+Ferrara~et~al.~\cite{ferrara2016} describe the feature families used to detect social bots: account metadata,
+content, network structure, timing and sentiment. Cresci~et~al.~\cite{cresci2017} showed newer ``social spambots''
+evading both human annotators and contemporary detectors, and Cresci's decade review~\cite{cresci2020} frames
+detection as an arms race in which a detector should be judged against the next generation of bots. Hence a
+detector must be frozen before it meets a new attack, and the useful question is which signals survive an adaptive
+attacker. Server-side tools such as CrowdSec~\cite{crowdsec} add network evidence from access logs.
 
 \section{Behavioural Biometrics and the Iliou~et~al.\ Baseline}
 How a person moves a mouse, types and scrolls carries individual and population-level regularities, and mouse
@@ -369,21 +334,14 @@ splits are the external baseline against which our classifier is checked in \Cre
 this work use scikit-learn~\cite{pedregosa2011} implementations of random forests~\cite{breiman2001}, gradient
 boosting~\cite{friedman2001} and the Isolation Forest novelty detector~\cite{liu2008iforest}.
 
-\section{LLM Web Agents and Proxy Infrastructure}
-LLM-driven agents can now complete realistic multi-step tasks in web environments~\cite{zhou2024webarena}, which
-lowers the cost of producing varied, plausible content and action sequences. On the network side, residential
-proxy services route traffic through home connections so that requests do not originate from datacentre address
-space; Mi~et~al.~\cite{mi2019} show that such services are large, hard to distinguish from genuine users and often
-built on compromised or unwitting hosts. Together these supply the two ingredients---human-like content and
-non-datacentre origin---that classic bot detection relied on being absent.
-
-\section{Mastodon as a Research Testbed}
-Mastodon~\cite{mastodon} is a federated microblogging server built on the W3C ActivityPub
-protocol~\cite{activitypub2018}. Because it is open source and self-hostable, it offers a realistic social
-interface---sign-up with e-mail confirmation, a home timeline, posts, replies, favourites and follows---under the
-experimenter's full control, including direct access to its database. Self-hosted, reproducible environments are
-also the approach taken for evaluating web agents~\cite{zhou2024webarena}, and they make it possible to observe
-humans and agents with identical server-side instrumentation.
+\section{LLM Agents, Proxies and the Testbed}
+LLM-driven agents now complete realistic multi-step web tasks~\cite{zhou2024webarena}, cheapening varied content
+and actions. Residential proxy services route traffic through home connections, and Mi~et~al.~\cite{mi2019} show
+they are large and hard to tell from genuine users. Together these remove two things classic bot detection relied
+on: repetitive content and datacentre origin. Mastodon~\cite{mastodon}, a federated microblogging server on the
+W3C ActivityPub protocol~\cite{activitypub2018}, offers a realistic, self-hostable social interface (e-mail-confirmed
+sign-up, timeline, posts, replies, favourites, follows) with full database access, so humans and agents can be
+observed with identical server-side instrumentation.
 
 \section{Research Gap}
 Prior behavioural detection~\cite{iliou2021,antal2019} evaluates bots whose input is scripted or replayed, and
@@ -398,10 +356,6 @@ frozen in advance.
 % ================================================================= CH 3
 \chapter{Proposed Methodology}
 \label{ch:method}
-This chapter describes the system architecture and its data flows, the study timeline, the two workloads, the
-three account types and how they are compared, the evaluation matrix, the detection stack, the behaviour
-classifier and the statistical methods.
-
 \section{System Architecture}
 \Cref{fig:arch} shows the complete system. It has four parts: a \emph{client host} that runs the experiment
 harness; the \emph{browser environments} (a local headless Chromium on the client host, or a remote Chromium at
@@ -427,24 +381,11 @@ Workload~B ran from a cron job on the VM so that the agents kept their daily sch
 \end{figure}
 
 The design follows three principles. \emph{Single point of variation}: only the provider adapter
-(\code{providers.py}) knows how to reach a provider; every script calls \code{open\_browser} and
-\code{close\_browser}, so a comparison between providers is a comparison between adapters, with everything else
-identical. \emph{Server-side evidence only}: every detection signal is collected by the server---database tables,
-Caddy's log, the collector---and never from the agents' own logs, so humans and bots are judged by the same
-evidence. \emph{Same instrumentation for everyone}: the input recorder is one JavaScript file, injected into agent
-pages by Playwright and installed by volunteers as a userscript, so measurement differences cannot masquerade as
-behavioural differences.
-
-The numbered flows in \Cref{fig:arch} trace one experiment. For a cloud browser, the adapter first creates a
-session through the provider's REST API or SDK~\cnum{1} and then attaches to it over CDP~\cnum{2}; the local
-control skips the first step. Every page load and action then travels from the browser to Caddy over HTTPS~\cnum{3},
-which proxies it to Mastodon. During registration, Mastodon e-mails a confirmation link~\cnum{4} that the harness
-retrieves from Mailpit~\cnum{5}. During Workload~B, two scripts run inside each page: \code{recorder.js} batches
-input events and the probe page reports a BotD verdict and headless checks; both post to Caddy's
-\code{/\_collect} route, which forwards to the collector~\cnum{6}. CrowdSec reads the same access log in detect-only
-mode~\cnum{7}. After each evening, a cron job exports everything~\cnum{8}, and \code{fetch\_signals.py} pulls the
-export to the analysis host~\cnum{9}. LLM text is requested before a burst begins~\cnum{10}, so a slow model never
-consumes paid browser time.
+(\code{providers.py}) knows how to reach a provider, so a comparison between providers is a comparison between
+adapters. \emph{Server-side evidence only}: every detection signal comes from the server (database tables, Caddy's
+log, the collector), never from the agents' own logs. \emph{Same instrumentation for everyone}: one recorder script
+is injected into agent pages by Playwright and installed by volunteers as a userscript, so measurement differences
+cannot masquerade as behavioural ones.
 
 \section{Study Design and Timeline}
 \Cref{fig:timeline} shows the order of the experiments. Workload~A ran on 10~November~2026. The detection stack
@@ -467,43 +408,25 @@ this report was being prepared, and a replication trained strictly on Test~1 is 
 \section{Workload A: Registration Benchmark}
 \label{sec:wa}
 Workload~A answers RQ1 by running an identical sign-up, e-mail confirmation and login script through every
-browser environment (\Cref{fig:seq}). The script is deliberately plain (Playwright \code{fill()} and \code{click()},
-no humanisation) so that it measures the browser, not the bot. The run is organised in three ways:
-\begin{itemize}[leftmargin=1.4em,itemsep=0.05em]
-  \item \textbf{Rounds.} Each round visits every provider once in a fresh random order, so time-of-day effects on
-  the server cannot systematically favour one provider. The main run used three rounds.
-  \item \textbf{Probes.} Once per provider per round, a short session without an account measures the CDP
-  round-trip time (median of \code{page.evaluate("1")}), the static-page TTFB, the browser fingerprint and the
-  egress IP address.
-  \item \textbf{Levels.} At concurrency level $\ell\in\{1,2,4\}$, $\ell$ registrations start together via
-  \code{asyncio.gather}, exposing free-tier concurrency caps. A separate scaling run pushed the local control to
-  16 and Steel (the only provider whose free tier allows ten concurrent sessions) to 10, while a host-side sampler
-  recorded CPU and RAM.
-\end{itemize}
+browser environment. The script is deliberately plain (Playwright \code{fill()} and \code{click()}) so that it
+measures the browser, not the bot. Each of three \emph{rounds} visits every provider once in a fresh random order;
+once per provider per round a \emph{probe} session measures the CDP round-trip time, TTFB, fingerprint and egress
+IP; and at concurrency \emph{level} $\ell\in\{1,2,4\}$, $\ell$ registrations start together, exposing free-tier
+caps. A separate scaling run pushed the local control to 16 sessions and Steel (whose free tier allows ten) to 10
+while a host-side sampler recorded CPU and RAM.
 
-\begin{figure}[!htbp]
-\centering
-\input{diagrams/seq}
-\caption[Workload A registration sequence and timed phases]{One Workload~A registration as a sequence diagram.
-The six timed phases are shaded; the form hold, mail wait and release depend on Mastodon, the mail sink and
-billing, not on the browser, and are excluded from the provider-attributable time. For the local control and
-Browserless there is no session-API call, so \code{create\_ms}~=~0.}
-\label{fig:seq}
-\end{figure}
-
-Each registration passes through six timed phases (\Cref{fig:seq}). Mastodon rejects a sign-up form submitted
-less than about three seconds after it was rendered, so the script holds the form until 3.5\,s have elapsed; this
-\emph{form hold}, the e-mail delivery time and the session release are server- or billing-side waits. The central
-timing metric therefore removes them:
+Each registration passes through six timed phases: connect, load form, fill and submit, mail wait, confirm and log
+in, and release. Mastodon rejects a form submitted less than about three seconds after rendering, so the script
+holds it until 3.5\,s have elapsed; this \emph{form hold}, the mail wait and the release are server- or
+billing-side waits, so the central timing metric removes them:
 \begin{equation}
 \mathrm{provider\_ms} \;=\; \mathrm{total\_ms} - \mathrm{form\_hold\_ms} - \mathrm{mail\_wait\_ms}
 - \mathrm{release\_ms}.
 \label{eq:providerms}
 \end{equation}
-Every attempt is appended to \code{logs/benchmark.jsonl} with all phase timings, the failed phase if any, the
-fingerprint and egress information. Failures caused by our own harness---in practice, the SSH tunnel to Mailpit
-dropping---are classified as \emph{harness faults} and excluded from provider reliability (25 such attempts).
-Successful accounts keep their saved login session, which Workload~B reuses through the \emph{same} provider.
+Every attempt is logged with all phase timings and the failed phase, if any. Failures of our own harness (the SSH
+tunnel to Mailpit dropping) are \emph{harness faults} and excluded from reliability (25 attempts). Successful
+accounts keep their saved login, which Workload~B reuses through the \emph{same} provider.
 
 \section{Workload B: Persona Sessions}
 \label{sec:wb}
@@ -511,20 +434,10 @@ Workload~B answers RQ2 and RQ3. Each of the five browser environments hosts four
 and two LLM-driven (humanized)---taken from accounts that Workload~A registered through that provider, giving 20
 agents. Each evening has a 120-minute activity window. An agent's evening consists of \emph{visits}, and each visit
 of one or more \emph{bursts}: a burst is one short browser session that connects, restores the saved login, acts
-until its time is up, saves the session and releases the browser (\Cref{fig:burst}). Bursts are capped at
-45--50\,s so that every provider, including Browserless with its 60\,s free-tier session limit, runs the same
-workload. \Cref{tab:wbconfig} lists the parameters that differ between the two agent modes; both share the same
-daily budget of 900\,s of browser time and the same daily write limits, so that differences in detection reflect
-\emph{how} the agents act, not \emph{how much}.
-
-\begin{figure}[!htbp]
-\centering
-\input{diagrams/burst}
-\caption[Workload B burst lifecycle]{Life of one Workload~B burst. Orange text marks the scripted (naive) agents
-and blue text the LLM-driven (humanized) agents; all other steps are shared. LLM text is drafted before the
-browser opens so that model latency never consumes browser time.}
-\label{fig:burst}
-\end{figure}
+until its time is up, saves the session and releases the browser. Bursts are capped at 45--50\,s so that every
+provider, including Browserless with its 60\,s free-tier session limit, runs the same workload.
+\Cref{tab:wbconfig} lists what differs between the two agent modes; both share the same daily budget of 900\,s of
+browser time and the same write limits, so detection differences reflect \emph{how} agents act, not \emph{how much}.
 
 \begin{table}[!htbp]
 \centering
@@ -551,30 +464,19 @@ agent per evening}\\
 \end{tabularx}
 \end{table}
 
-All LLM-driven agents share one persona---the voice of a casual Indian college student interested in technology,
-with post lengths drawn from the range the volunteers themselves wrote (25--60 characters for posts, 8--45 for
-replies). A single shared persona is a deliberate control: within a provider only the agent mode differs, and
-across providers only the browser differs. (The base harness also defines four persona archetypes, but they were
-not varied in this study.) A background-seeding step created filler accounts and posts so that the timeline had
-content to scroll, favourite and reply to.
+All LLM-driven agents share one persona (a casual Indian college student interested in technology) with post
+lengths drawn from the volunteers' own range; a single persona is a deliberate control. Filler accounts and posts
+gave the timeline content to scroll, favourite and reply to.
 
-\section{The Three Account Types and How They Are Compared}
+\section{The Three Account Types}
 \label{sec:three}
-\begin{enumerate}[leftmargin=1.6em,itemsep=0.1em]
-  \item \textbf{Human volunteers} (V1--V4): real people using the live site for one $\sim$15-minute session from
-  their own browser and home network, with the shared recorder installed as a Tampermonkey userscript. V3
-  produced no usable telemetry and one volunteer session arrived through a VPN (datacentre IP), which is reported
-  but excluded from network-layer interpretation.
-  \item \textbf{Scripted (naive) agents}: a deliberately simple bot with the configuration in \Cref{tab:wbconfig}.
-  It represents the class of automation that existing detectors are built to catch.
-  \item \textbf{LLM-driven (humanized) agents}: LLM-written text plus input sampled from a profile fitted to the
-  volunteers' own recordings. The threat model is an attacker who has seen aggregate statistics of real users on
-  the target site, but not the detector or its scores.
-\end{enumerate}
-All three are compared by exactly the same means: the same recorder and collector capture their input; the same
-probe captures their browser fingerprint; the same Mastodon tables record their actions and sign-ins; the same
-13 frozen rules flag subject-days; and the same frozen classifier scores their 45-second input windows. Results
-are reported per account type and per browser.
+\emph{Human volunteers} (V1--V4) used the live site for one $\sim$15-minute session from their own browser and home
+network, with the recorder installed as a userscript; V3 produced no usable telemetry, and one session arrived
+through a VPN and is excluded from network-layer interpretation. \emph{Scripted (naive) agents} are the
+deliberately simple bot that existing detectors are built to catch. \emph{LLM-driven (humanized) agents} combine
+LLM text with input sampled from a profile fitted to the volunteers: the attacker has seen aggregate statistics of
+real users on the target site, but not the detector. All three are judged by the same means: one recorder, one
+probe, the same Mastodon tables, the same 13 frozen rules and the same frozen classifier.
 
 \section{Browser Evaluation Matrix}
 \label{sec:matrix}
@@ -671,10 +573,11 @@ where $\pi_k$ is the share of steps whose length falls in the 1-pixel bin $k$ (l
 the time of a mouse press, and \texttt{jerk\_std} is the standard deviation of the third time-derivative of
 position within movement segments, averaged over segments.
 
-\paragraph{Models and protocol.} \Cref{alg:train} gives the training protocol. Four learners are compared: random
-forest, histogram gradient boosting, logistic regression, and a one-class Isolation Forest trained on human windows
-only. Cross-validation is grouped \emph{by subject}, so no person or agent appears in both a training and a
-validation fold. The decision threshold $\tau$ is set on out-of-fold scores so that 95\% of human windows pass,
+\paragraph{Models and protocol.} Four learners are compared: random forest, histogram gradient boosting, logistic
+regression, and a one-class Isolation Forest trained on human windows only. Cross-validation is grouped \emph{by
+subject}, so no person or agent appears in both a training and a validation fold; the learner with the highest
+held-out AUC is refitted on all windows, saved and hashed (frozen). The threshold $\tau$ is set on out-of-fold
+scores so that 95\% of human windows pass,
 \begin{equation}
 \tau = Q_{0.95}\big(\{s(w): w\ \text{a held-out human window}\}\big),\qquad \text{flag}(w)=\mathbb{1}[s(w)>\tau],
 \label{eq:tau}
@@ -685,143 +588,49 @@ moderate-bot sessions of Iliou~et~al. The v1 model never saw an LLM-driven agent
 (210 from Test~1, 164 from Test~2) and 412 LLM-driven (226 and 186). The replication uses Test~1 only (55, 210 and
 226 windows).
 
-\begin{algorithm}[!htbp]
-\caption{Training and freezing a behaviour classifier.}
-\label{alg:train}
-\DontPrintSemicolon
-\KwIn{telemetry of labelled subjects (human / bot); feature set $F$ (mouse or full)}
-\KwOut{frozen model $f^\star$, threshold $\tau$, content hash}
-split each subject's events into windows (max 45\,s, new window after a 10\,s gap, $\geq$5 events)\;
-compute $F$ for every window; label = subject's class; group = subject\;
-\ForEach{learner $m \in$ \{random forest, gradient boosting, logistic, isolation forest (humans only)\}}{
-  obtain out-of-fold scores with grouped $k$-fold cross-validation (no subject in two folds)\;
-  record the held-out AUC\;}
-$f^\star \leftarrow$ learner with the highest held-out AUC\;
-$\tau \leftarrow$ 95th percentile of $f^\star$'s out-of-fold scores on human windows (\Cref{eq:tau})\;
-refit $f^\star$ on all windows; save model, $\tau$ and feature list; record SHA-256 hash (frozen)\;
-\end{algorithm}
-
 \section{Statistical Methods}
-Proportions (success rates, flagged shares) are reported with Wilson score 95\% intervals,
-$\big(\hat p+\tfrac{z^2}{2n}\pm z\sqrt{\hat p(1-\hat p)/n+z^2/4n^2}\big)\big/\big(1+z^2/n\big)$ with $z=1.96$, which
-behave well for small $n$ and rates near 0 or 1. Medians carry 2{,}000-sample bootstrap intervals. Differences
-among more than two groups use the Kruskal--Wallis test, which assumes no particular distribution; pairwise effect
-sizes use Cliff's $\delta=\big(\#\{a_i>b_j\}-\#\{a_i<b_j\}\big)/(n_a n_b)\in[-1,1]$. No significance is claimed for
-any comparison that was not tested.
+Proportions are reported with Wilson score 95\% intervals, which behave well for small $n$ and rates near 0 or 1;
+medians carry 2{,}000-sample bootstrap intervals. Differences among more than two groups use the Kruskal--Wallis
+test, and pairwise effect sizes Cliff's $\delta=\big(\#\{a_i>b_j\}-\#\{a_i<b_j\}\big)/(n_a n_b)\in[-1,1]$. No
+significance is claimed for any comparison that was not tested.
 
 % ================================================================= CH 4
 \chapter{Implementation}
 \label{ch:impl}
-This chapter describes how the methodology was built: the technology stack, the provider adapter, the testbed
-deployment, the recorder and probe, the humanisation pipeline, the LLM content system, a demonstration of an agent
-at work, and the engineering problems that were solved along the way.
-
-\section{Technology Stack}
-\begin{table}[!htbp]
-\centering
-\caption{Technology stack.}
-\label{tab:stack}
-\small
-\begin{tabularx}{\linewidth}{lX}
-\toprule
-Component & Technology\\
-\midrule
-Automation & Python 3 with asyncio; Playwright (async API) over CDP~\cite{playwright,cdp}\\
-Cloud browsers & Browserless (raw CDP URL), Steel, Browserbase and Hyperbrowser SDKs~\cite{browserless,steel,browserbase,hyperbrowser}\\
-Testbed & Mastodon v4.7.5~\cite{mastodon} in Docker (web, Sidekiq, PostgreSQL, Redis); Caddy~\cite{caddy} with automatic TLS; Mailpit\\
-Hosting & Azure VM, Central India, 2 vCPU, 7.7\,GiB RAM; cron for the nightly runner and export\\
-Detection & BotD~\cite{botd} probe page, Python standard-library collector, CrowdSec~\cite{crowdsec} (detect-only), rule engine, ip2asn table\\
-Classifier & NumPy, scikit-learn~\cite{pedregosa2011}: random forest~\cite{breiman2001}, histogram gradient boosting~\cite{friedman2001}, logistic regression, Isolation Forest~\cite{liu2008iforest}\\
-Transport & tcpdump capture and a dependency-free TLS ClientHello parser producing JA4~\cite{ja4}\\
-Content & Gemini model through the team's HTTPS proxy; compositional text bank as fallback\\
-Analysis & Matplotlib and SciPy; every figure and table in \Cref{ch:results} is regenerated from the logs by one script\\
-\bottomrule
-\end{tabularx}
-\end{table}
-{\sloppy\Cref{tab:stack} lists the components. The code is a set of flat Python modules: \code{providers.py} (adapter),
-\code{harness.py} (shared helpers), \code{benchmark\_register.py} and \code{analyze\_benchmark.py} (Workload~A),
-\code{workload\_b.py}, \code{humanize.py}, \code{fit\_profile.py} and \code{content.py} (Workload~B),
-\code{detect.py},
-\code{classifier.py}, \code{fetch\_signals.py} and the TLS scripts (analysis), and a \code{server/} folder with
-everything deployed to the VM.\par}
-
-\section{Provider Adapter}
+\section{Technology Stack and Provider Adapter}
 \label{sec:adapter}
-\Cref{fig:adapter} shows the three connection patterns hidden behind the adapter. The local control launches
-Chromium directly and creates a context with the fixed 1280$\times$800 viewport and any saved login. Browserless
-needs no session API: the session starts when the CDP WebSocket connects, and launch options travel in the URL.
-Browserless re-applies its own 800$\times$600 viewport on every navigation unless \code{defaultViewport} is passed
-at launch, a quirk found during the benchmark and fixed in the adapter. Browserbase, Steel and Hyperbrowser first
-create a session through their SDK and then connect to the returned CDP URL; the adapter reuses the provider's
-default context, adds the saved cookies and sets the viewport. The adapter records the split between session
-creation (\code{create\_ms}) and CDP attachment (\code{cdp\_ms}). \code{close\_browser} both disconnects and
-releases the remote session---a disconnect alone leaves a cloud session running, billing and occupying a
-concurrency slot---and retries the release up to three times with back-off. Adding a provider means adding one
-function to this file; no other script changes.
+The system is written in Python~3 with asyncio and Playwright over CDP~\cite{playwright,cdp}. The testbed runs
+Mastodon~v4.7.5~\cite{mastodon} in Docker behind Caddy~\cite{caddy} with Mailpit as mail sink; detection uses a
+self-hosted BotD~\cite{botd} probe, a small collector, CrowdSec~\cite{crowdsec} and an offline IP-to-ASN table; the
+classifier uses scikit-learn~\cite{pedregosa2011}; and every figure and table in \Cref{ch:results} is regenerated
+from the logs by one script.
 
-\begin{figure}[!htbp]
-\centering
-\input{diagrams/adapter}
-\caption[Provider adapter connection patterns]{The provider adapter. One interface hides three connection
-patterns (local launch; direct CDP URL; SDK session then CDP), returns the same objects and timing split, and
-always releases remote sessions.}
-\label{fig:adapter}
-\end{figure}
+The adapter (\code{providers.py}) hides three connection patterns behind \code{open\_browser} and
+\code{close\_browser}. The local control launches Chromium directly. Browserless~\cite{browserless} needs no
+session API: the session starts when its CDP WebSocket connects (its own 800$\times$600 viewport had to be
+overridden with \code{defaultViewport}). Steel, Browserbase and Hyperbrowser~\cite{steel,browserbase,hyperbrowser}
+first create a session through their SDK and then connect to the returned CDP URL. The adapter records session
+creation and CDP attachment separately, and \code{close\_browser} both disconnects and \emph{releases} the remote
+session, with retries: a disconnect alone leaves a cloud session running, billing and occupying a concurrency slot.
 
-\section{Testbed Deployment}
-Mastodon~v4.7.5 (image \code{ghcr.io/mastodon/mastodon:v4.7.5}) runs with Docker Compose on the VM behind Caddy,
-which obtains certificates automatically and writes a JSON access log. Three Caddy routes are added in front of
-Mastodon: \code{/\_probe/*} serves the probe page from disk, \code{/\_collect/*} forwards (with a 256\,KB body limit)
-to the collector on \code{127.0.0.1:8091}, and everything else goes to Mastodon. Mastodon's outgoing mail is
-delivered to Mailpit, whose search API the harness polls through an SSH tunnel to \code{127.0.0.1:8025}; the
-registration e-mail addresses use a real domain only so that Mastodon's MX check passes, and no mail leaves the VM.
-The collector is a 70-line Python standard-library server run as a systemd service; each request becomes
-one JSON line with the server time, client IP (from Caddy's forwarding header), user-agent and payload. CrowdSec
-reads the Caddy log with no bouncer installed, so it raises alerts but never blocks. A nightly cron job
-(\code{export\_signals.sh}) runs read-only SQL to export accounts, login activities, session activations,
-statuses, favourites and follows, plus CrowdSec alerts and the two collector logs, into a dated folder. The
-Workload~B runner is installed by \code{deploy\_runner.sh} as a cron entry that starts each evening's window at a
-fixed UTC time and runs at reduced priority; the set-up script aborts unless 1.5\,GB of RAM is free for one
-Chromium and the runner.
-
-\section{Recorder and Probe}
-The recorder (\code{recorder.js}) runs in every Mastodon page of every subject. It reads the logged-in account from
-the page's own initial-state JSON, buffers events in the compact form of \Cref{tab:schema}, and sends batches with
-\code{navigator.sendBeacon} (falling back to \code{fetch} with \code{keepalive}) to \code{/\_collect/telemetry}. It
-records \emph{when} a key is pressed, never which key. The probe page loads a self-hosted copy of BotD~2.0 with its
-remote monitoring call disabled, adds its own headless checks (webdriver flag, user-agent, WebGL vendor and
-renderer, hardware concurrency, timezone, screen and window size, plugin count) and posts the result to
-\code{/\_collect/probe}. Agents open the probe on the first burst of every visit.
-
-\begin{table}[!htbp]
-\centering
-\caption{Input-telemetry event schema; each event is \code{[tag, epoch\_ms, x, y, extra]}.}
-\label{tab:schema}
-\small
-\begin{tabularx}{\linewidth}{clX}
-\toprule
-Tag & Browser event & Fields recorded\\
-\midrule
-\code{m} & \code{mousemove} & time, pointer $x$, $y$ in viewport pixels\\
-\code{d} / \code{u} & \code{mousedown} / \code{mouseup} & time, $x$, $y$, button\\
-\code{w} & \code{wheel} & time, $x$, $y$, vertical delta\\
-\code{k} & \code{keydown} & time only (the key itself is never recorded)\\
-\code{p} & \code{paste} & time only\\
-\bottomrule
-\end{tabularx}
-\end{table}
+\section{Testbed, Recorder and Probe}
+Caddy serves the probe page at \code{/\_probe/}, forwards \code{/\_collect/} to the collector, and sends everything
+else to Mastodon; Mastodon's mail goes to Mailpit, which the harness polls through an SSH tunnel, so no mail leaves
+the VM. The collector writes one JSON line per request with server time, client IP, user-agent and payload, and
+CrowdSec reads Caddy's log in detect-only mode. A nightly cron job exports accounts, logins, posts, favourites,
+follows, alerts and collector logs with read-only SQL; another cron entry starts each evening's Workload~B window.
+The recorder (\code{recorder.js}) runs in every page of every subject and sends batches of compact events
+\code{[tag, ms, x, y, extra]} for mouse moves, presses, releases, wheel ticks, key presses and pastes; it records
+\emph{when} a key is pressed, never which key. The probe runs BotD~2.0 plus its own headless checks (webdriver flag,
+user-agent, WebGL renderer, timezone, screen and plugins); agents open it on the first burst of every visit.
 
 \section{Humanisation Pipeline}
 \label{sec:humanize}
-\Cref{fig:humanize} shows how human-like input is produced. \code{fit\_profile.py} reads the volunteers'
-telemetry and, for each volunteer separately, computes 21-point quantile curves (every 5th percentile) of
-inter-key intervals and thinking pauses, click-hold and pre-click settle times, aimed-movement duration against
-distance (a Fitts'-law fit with nominal target width $W=30$\,px), where in a movement the speed peaks, scroll-gesture
-size, tick count and momentum shape, gaps between gestures, how often people scroll back, and the share of reading
-time during which the pointer drifts. The volunteers' curves are averaged with equal weight, so one long session
-does not dominate, and only these aggregates are stored. \code{humanize.py} samples from the curves by inverse-CDF
-interpolation and gives each agent a stable ``personality'' (seeded by its id) so that different agents behave
-like different people.
+\Cref{fig:humanize} shows how human-like input is produced. \code{fit\_profile.py} computes, for each volunteer,
+21-point quantile curves of inter-key intervals, thinking pauses, click-hold and pre-click settle times,
+aimed-movement duration against distance (a Fitts'-law fit), where in a movement the speed peaks, and scroll-gesture
+shape; the curves are averaged with equal weight and only these aggregates are stored. \code{humanize.py} samples
+from them and gives each agent a stable ``personality'' so that agents behave like different people.
 
 \begin{figure}[!htbp]
 \centering
@@ -832,35 +641,19 @@ dispatched on schedule without awaiting each CDP reply; the page still receives 
 \label{fig:humanize}
 \end{figure}
 
-\paragraph{Pointer motion.} \Cref{alg:move} gives the aimed-movement generator. Movement duration comes from the
-Fitts fit, scaled by a sampled ratio and the agent's speed factor. Position follows a minimum-jerk profile
-$s(u)=10u^3-15u^4+6u^5$ on a warped time $u=(t/T)^{\,p}$ whose exponent places the velocity peak at a sampled point,
-bowed sideways and perturbed by sensor noise. Long movements are split into a primary movement that lands short or
-long (a per-agent bias) and one to three corrective sub-movements, as in human aiming.
+\paragraph{Pointer motion.} An aimed movement over distance $D$ lasts $T=(a+b\log_2(1+D/W))\cdot r\cdot\text{speed}$,
+with $a,b$ from the Fitts fit, $r$ sampled from the profile and a per-agent speed factor. Position follows a
+minimum-jerk profile $s(u)=10u^3-15u^4+6u^5$ on a warped time $u=(t/T)^{\,p}$ that places the velocity peak at a
+sampled point, bowed sideways and perturbed by noise. Movements longer than 50\,px are split into a primary movement
+that lands short or long and one to three corrective sub-movements; v3 adds an 8--12\,Hz tremor term
+$A\sin(\omega t+\phi)$ and occasional 80--220\,ms micro-pauses.
 
-\begin{algorithm}[!htbp]
-\caption{Humanised aimed movement to $(x,y)$ (\code{humanize.py}, v3).}
-\label{alg:move}
-\DontPrintSemicolon
-\KwIn{current position $p_0$, target $(x,y)$, agent personality (speed, tremor amplitude and frequency, jitter, overshoot)}
-$D\leftarrow\lVert(x,y)-p_0\rVert$;\quad $T\leftarrow (a+b\log_2(1+D/W))\cdot r\cdot\text{speed}$ with $r$ sampled from the profile\;
-\If{$D<50$\,px}{\Return one sub-movement $p_0\rightarrow(x,y)$ of duration $T$}
-aim point $\leftarrow$ target displaced along the path by $(\text{overshoot}+\mathcal N(0,0.04))\,D$ and sideways by $\mathcal N(0,0.02D)$\;
-emit sub-movement $p_0\rightarrow$ aim point over $0.8T$\;
-\For{$i=1$ \KwTo $c\sim U\{1,3\}$}{emit corrective sub-movement over $U(0.18,0.3)\,T$ (the last one ends exactly on target)}
-\textbf{sub-movement}: per frame ($\geq$12\,ms) place the point at $s(u)$ along the chord, offset sideways by the bow
-$4s(1-s)\,\beta$ plus tremor $A\sin(\omega t+\phi)$ ($\omega/2\pi\in[8,12]$\,Hz), plus Gaussian jitter; with probability
-0.18 insert one 80--220\,ms micro-pause\;
-\end{algorithm}
-
-\paragraph{Clicks, typing and scrolling.} Before a click the agent may first move near the target and pause
-(``hover'', with a per-agent probability of 0.2--0.6), then settles for a sampled time. The mouse-down is awaited
-so its round-trip time can be measured, and that time is subtracted from the sampled hold so that the hold seen by
-the page matches the human one. Typing uses sampled inter-key intervals (clamped to 150--1500\,ms), longer thinking
-pauses at word boundaries and a 2.5\% chance of hitting a neighbouring key and correcting it with Backspace.
-Scrolling uses trackpad-like gestures: many small wheel ticks whose size rises to an early peak and then decays like
-momentum, separated by sampled gaps, with occasional scroll-backs. During reading pauses the pointer drifts in about
-the share of seconds that the volunteers' pointers moved.
+\paragraph{Clicks, typing and scrolling.} Before a click the agent may move near the target and pause (``hover'',
+probability 0.2--0.6 per agent), moves onto it, then rests motionless for a sampled settle time (60--900\,ms)
+before pressing. The mouse-down is awaited so its round trip can be subtracted from the sampled hold. Typing uses
+sampled inter-key intervals, longer pauses at word boundaries and a 2.5\% chance of a corrected neighbouring-key
+typo; scrolling uses trackpad-like gestures of many small wheel ticks with decaying momentum and occasional
+scroll-backs.
 
 \paragraph{Three versions.} The pipeline went through three versions, summarised in \Cref{tab:hversions}. The
 decisive engineering step was the change from v1 to v2, illustrated in \Cref{fig:cdptiming}. Version~1 awaited
@@ -869,7 +662,7 @@ page saw only $\approx$2.5 moves per second, against $\approx$100 for a real han
 gesture on their schedule without waiting for replies; CDP preserves order on its single WebSocket, so latency
 delays the whole gesture but does not distort its internal timing (verified on all four providers: typed text and
 wheel deltas arrived exactly). What remains is a limit of the browser rather than of the network: headless Chromium
-dispatches pointer moves at most once per rendered frame, about 60 times per second, while physical mice report at
+coalesces pointer moves to its rendered frames, about 60 per second, while physical mice report at
 100--1000\,Hz. Version~3, the ``maximal'' humanizer used in Test~4, targets the features the adaptive classifier
 relied on with tremor, corrective sub-movements, micro-pauses, pre-click hover and wider per-agent personalities.
 
@@ -904,35 +697,16 @@ personalities & Still flagged 98--99\% by classifiers trained on humanizer-v2 da
 \end{table}
 
 \section{LLM Content System}
-\code{content.py} returns post and reply text together with its source. The primary source is a Gemini thinking
-model (called ``Neon'' in our configuration) reached only through the team's own HTTPS proxy; direct calls are
-disabled by configuration. The prompt carries the persona's voice and interests, a target length drawn from the
-volunteers' own range, the five most recent posts (to avoid repetition) and, for replies, the post being answered.
-Cost is bounded by a per-model output-token cap (2{,}048 for the thinking model, whose hidden reasoning is billed
-as output), a limit of 80 calls per day and a token-usage log. Posts are drafted \emph{before} a burst opens its
-browser and kept as a draft if unused, so a slow model never consumes browser time; replies, which need the post
-on screen, wait up to 30\,s while the agent reads. If the LLM fails, times out or repeats itself, the system falls
-back to a compositional text bank that generates thousands of distinct short posts and records every text it has
-used, so neither source ever posts the same text twice (which would trigger rule B4). Each text is logged as
-\code{llm}, \code{bank} or \code{bank\_fallback}. Scripted agents do not use this module.
-
-\section{Demonstration}
-\Cref{fig:demo} shows an LLM-driven agent at work on the testbed, recorded from a local headless browser with a
-cursor overlay added for visibility: the agent has moved the pointer along a curved path to the compose box and is
-typing a post key by key. The same session is available as an animation in the project repository.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.86\linewidth]{demo_composing.png}
-\caption[An LLM-driven agent composing a post on the testbed]{An LLM-driven agent composing a post on the
-self-hosted Mastodon testbed (throw-away test accounts; the red ring is a cursor overlay added for the recording).}
-\label{fig:demo}
-\end{figure}
+\code{content.py} asks a Gemini model, reached only through the team's HTTPS proxy, for post and reply text in the
+persona's voice, with a target length from the volunteers' range and the five most recent posts to avoid
+repetition; cost is bounded by an output-token cap and 80 calls a day. Posts are drafted \emph{before} a burst opens
+its browser, so a slow model never consumes browser time. If the LLM fails or repeats itself, a compositional text
+bank takes over, and neither source ever posts the same text twice (which would trigger rule B4).
 
 \section{Engineering Challenges}
-\Cref{tab:challenges} lists the problems that affected the measurements and how each was handled. Several are
-findings in their own right: free-tier limits shaped which experiments were possible, and the v1 humanizer's
-failure exposed the cost of CDP round trips that also dominates Workload~A's timings.
+\Cref{tab:challenges} lists the problems that affected the measurements. Several are findings in their own right:
+free-tier limits shaped which experiments were possible, and the v1 humanizer's failure exposed the cost of CDP
+round trips that also dominates Workload~A's timings.
 
 \begin{table}[!htbp]
 \centering
@@ -956,10 +730,7 @@ Hyperbrowser)\\
 Mailpit lookups failing & SSH tunnel to Mailpit dropped during runs & Classified as harness faults (25) and
 excluded from reliability\\
 Humanizer v1 far too slow & One CDP round trip per awaited input event & Pipelined dispatch in v2\\
-Reply text inserted inside the ``@mention'' & Clicking the reply box placed the caret mid-text & Focus the field
-and press Ctrl+End before typing\\
 Slow LLM replies & Thinking model took 10--13\,s per reply & Draft posts before the burst; 30\,s reply timeout\\
-Playwright failed on the VM & Missing system library \code{libatomic1} & Installed in the runner set-up\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -967,11 +738,6 @@ Playwright failed on the VM & Missing system library \code{libatomic1} & Install
 % ================================================================= CH 5
 \chapter{Results and Discussion}
 \label{ch:results}
-This chapter reports the provider benchmark (RQ1), the Workload~B detection results by layer and account type
-(RQ2), the classifier and its limits (RQ3), and the transport-layer analysis (RQ4), followed by a discussion of
-implications and threats to validity. Every figure and table is generated from the project's logs by
-\code{report/figures/make\_figures.py}.
-
 \section{Experimental Setup}
 \begin{table}[!htbp]
 \centering
@@ -993,22 +759,11 @@ Analysis units & registrations; phase timings; probes & subject-days (rules); 45
 \Cref{tab:setup} summarises the experiments. All analysis is offline and uses only the exported logs.
 
 \section{Workload A: Where Registration Time Goes}
-\Cref{fig:reglat} shows the provider-attributable registration time at concurrency~1. The local control
-registers in a median of 3.3\,s; the cloud providers take 35--42\,s (Hyperbrowser 35.3, Browserbase 40.2, Steel
-40.7, Browserless 41.5\,s). Every cloud provider is slower than local in every pairwise comparison (Cliff's
-$\delta=1.0$), but the differences \emph{among} cloud providers are not significant (Kruskal--Wallis $H=2.65$,
-$p=0.45$): with five or six registrations each, latency alone cannot rank them.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\linewidth]{fig_reg_latency.pdf}
-\caption[Registration time at concurrency 1]{Provider-attributable registration time (\Cref{eq:providerms}) at
-concurrency~1, one point per registration; bars mark medians. Cloud providers are an order of magnitude slower
-than local and statistically indistinguishable from each other.}
-\label{fig:reglat}
-\end{figure}
-
-\Cref{fig:phase} explains the gap. Session set-up (API call plus CDP attach) costs 2.4--3.8\,s, but the larger
+At concurrency~1 the local control registers in a median provider-attributable time (\Cref{eq:providerms}) of
+3.3\,s; the cloud providers take 35--42\,s (Hyperbrowser 35.3, Browserbase 40.2, Steel 40.7, Browserless 41.5\,s).
+Every cloud provider is slower than local in every pairwise comparison (Cliff's $\delta=1.0$), but the differences
+\emph{among} them are not significant (Kruskal--Wallis $H=2.65$, $p=0.45$): with five or six registrations each,
+latency alone cannot rank them. \Cref{fig:phase} explains the gap. Session set-up (API call plus CDP attach) costs 2.4--3.8\,s, but the larger
 cost is in the steps that should be trivial: loading the form takes about 7--8\,s and filling and submitting four
 fields about 16--18\,s, against under a second each locally. These delays are consistent with CDP round trips, although their share was not isolated. The
 probes measured a median CDP round trip of 308--364\,ms to the cloud browsers (2\,ms locally), and every Playwright
@@ -1031,9 +786,8 @@ Reliability separates the providers more clearly than speed (\Cref{fig:success})
 Browserbase 20 of 24, Browserless 17 of 25 and Hyperbrowser 14 of 26. In these runs every provider-attributable failure occurred at \emph{connect}: the provider refused or failed to start a session when several were requested at once, which is
 exactly where the free tiers' concurrency limits bite (Browserless allows 2 concurrent sessions, Hyperbrowser 1).
 Once a session existed, no provider failed mid-registration in these runs. The scaling run was different: 36 of
-Steel's 37 failures there came \emph{after} connect (24 at confirm and log-in, 6 loading the form, 6 submitting it). \Cref{fig:cdf} shows the full distributions:
-connect time is 0.1--1.5\,s locally and 3--14\,s in the cloud, and Steel has the longest tail in both connect and
-total time.
+Steel's 37 failures there came \emph{after} connect (24 at confirm and log-in, 6 loading the form, 6 submitting
+it). Connect time itself was 0.1--1.5\,s locally and 3--14\,s in the cloud, with Steel showing the longest tail.
 
 \begin{figure}[!htbp]
 \centering
@@ -1044,20 +798,16 @@ hatched bars are our own harness faults (Mailpit tunnel), excluded from (a).}
 \label{fig:success}
 \end{figure}
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\linewidth]{fig_latency_cdf.pdf}
-\caption[Latency distributions]{Cumulative distributions of (a)~connect time and (b)~provider-attributable
-registration time over all successful registrations. Cloud distributions overlap; Steel has the heaviest tail.}
-\label{fig:cdf}
-\end{figure}
 
 \section{Workload A: Concurrency and Scaling}
 \Cref{fig:scaling} shows the dedicated scaling run. Local throughput rises from 7.8 registrations per minute at one
 session to a peak of 39.0 at eight, then \emph{falls} to 27.3 at sixteen, where the client host reached 97\% CPU and
 95\% RAM: the machine, not the browser, is the bottleneck. Steel's free tier behaves the opposite way: the client
 host stays at 25--32\% CPU because the browsers run remotely, but success falls from 67\% at one session to 46\% at
-eight and 23\% at ten, so the limit is inside the provider. This is the operational trade-off in its simplest form:
+eight and 23\% at ten, so the limit is inside the provider. The 67\% is 2 of only 3 attempts (one per round): the
+failed attempt, in round~2, was refused at connect because Steel still counted ``10 of 10 sessions running'' from
+the previous round's ten-session batch, so it reflects slow session release, not the single-session case of the
+main runs, where Steel completed 28 of 28. This is the operational trade-off in its simplest form:
 local automation is fast until the host saturates, and cloud automation offloads the host but is bounded by the
 provider's capacity and plan.
 
@@ -1098,18 +848,10 @@ in which the provider ranks first.}
 \end{table}
 
 \section{Workload B: What the Agents Did}
-\Cref{fig:gantt} shows every burst of every agent on the first test evening (421 bursts by 20 agents). The
-scripted agents visit on a fixed grid every $\approx$6 minutes, the same for all of them---the ``cron-like'' pattern that rule B3 is designed to catch. The LLM-driven agents arrive at random times in
+On Test~1 the 20 agents ran 421 bursts. The scripted agents visited on an identical fixed grid every
+$\approx$6 minutes (the ``cron-like'' pattern rule B3 targets); the LLM-driven agents arrived at random times in
 clusters of three or four short bursts, as a person checking a feed would. Both modes used similar browser time per
-burst (median 42.7\,s scripted, 40.1\,s LLM-driven), so the detectors see the same volume of activity from each.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\linewidth]{fig_burst_gantt.pdf}
-\caption[Workload B schedule on Test 1]{Every Workload~B burst on Test~1 (22~November), one row per agent. Scripted
-agents run on an identical fixed grid; LLM-driven agents visit at random times in clusters of bursts.}
-\label{fig:gantt}
-\end{figure}
+burst (median 42.7\,s scripted, 40.1\,s LLM-driven), so the detectors saw the same volume of activity from each.
 
 \section{Fingerprint and Network Exposure by Provider}
 \Cref{fig:fingerprint} shows, for each browser environment, the share of probe check-ins that trip each
@@ -1130,7 +872,7 @@ datacentre rule, per browser environment. The fingerprint depends on the provide
 \end{figure}
 
 \section{Rule-Based Detection by Layer and Account Type}
-\Cref{fig:layers} and \Cref{tab:cohort} decompose the rule detector's verdicts. The scripted agents trip the behaviour layer on every day (rate 1.00), chiefly through duplicate text: B4 fired on
+\Cref{tab:cohort} decomposes the rule detector's verdicts. The scripted agents trip the behaviour layer on every day (rate 1.00), chiefly through duplicate text: B4 fired on
 all 36 scripted subject-days, B5 on 9, B1 on 7, B3 on 6 and B2 on none. Since repeated canned posts were a design
 choice, this layer's contrast between agent types largely reflects content. The LLM-driven agents reduce the behaviour layer to 0.10, below even the real volunteers' 0.43, yet they
 remain flagged by the browser layer (0.80) and the network layer (0.90) because they run on the same infrastructure
@@ -1140,13 +882,6 @@ No volunteer was detected. Some volunteers did trip single-day behaviour rules (
 because they compressed a day's activity into fifteen minutes---a reminder that behaviour thresholds have a real
 false-positive cost.
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.74\linewidth]{fig_detect_layers.pdf}
-\caption[Detection by layer and account type]{Mean flagged-day rate per detection layer and account type.
-Humanisation collapses the behaviour layer but leaves the browser and network layers untouched.}
-\label{fig:layers}
-\end{figure}
 
 \begin{table}[!htbp]
 \centering
@@ -1195,8 +930,8 @@ New site (phase 2): humans flagged / bots caught & random forest & 97\% / 100\% 
 \Cref{fig:traj} shows the raw material: the densest 14\,s of pointer movement from a volunteer, a scripted agent and
 an LLM-driven agent. The volunteer produces 737 samples along curved, overlapping paths; the scripted agent
 produces 7, because Playwright's \code{click()} teleports the pointer to each target; the LLM-driven agent produces
-475 samples of curved, corrected motion that looks plausible to the eye. \Cref{fig:features} quantifies the
-separation on four features over 55 human, 334 scripted and 191 LLM-driven windows (all Kruskal--Wallis $p<10^{-22}$; windows from one subject are not independent, so these are descriptive). The scripted agents are separated on every feature. The LLM-driven agents match the human movement
+475 samples of curved, corrected motion that looks plausible to the eye. Over 55 human, 334 scripted and 191
+LLM-driven windows (all Kruskal--Wallis $p<10^{-22}$; windows from one subject are not independent, so these are descriptive). The scripted agents are separated on every feature. The LLM-driven agents match the human movement
 rate closely (median 14.3 versus 16.5 events/s) but not its peak speed (0.76 versus 2.30\,px/ms), its share of tiny
 steps (0.41 versus 0.25) or its pre-click motion (0 versus 12 samples in the last 500\,ms).
 
@@ -1208,14 +943,6 @@ scripted agent teleports between clicks; the LLM-driven agent moves in curved, c
 \label{fig:traj}
 \end{figure}
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\linewidth]{fig_feature_dists.pdf}
-\caption[Feature distributions by account type]{Distributions of four behavioural features per 45-second window
-(boxes: interquartile range and median; whiskers: 1.5 IQR). LLM-driven agents match the human movement rate but
-not peak speed, step structure or pre-click motion.}
-\label{fig:features}
-\end{figure}
 
 \section{Frozen versus Adaptive Classifier Across Evenings}
 \label{sec:nights}
@@ -1227,6 +954,10 @@ out-of-sample; its Test~1--2 figures are in-sample and are not evidence. The rep
 flags 100.0, 99.5 and 98.4\% on Tests~2--4, at a held-out human false-positive rate of 5.5\%, so the conclusion does
 not depend on the leaked evening. It is a \emph{post hoc} check, run after all the data were collected. On Test~4 the
 agents used humanizer~v3, which neither model had seen, but the agent accounts and browsers were the same.
+The number of windows per evening (\Cref{tab:nights}) falls after Test~1 because of Browserbase: its free
+browser-hour ran out partway through Test~2, so its agents produced fewer windows that evening (one of its
+LLM-driven agents none at all), and it was skipped from Test~3 onwards, leaving 16 of the 20 agents. The other
+agents produced a steady 20--24 windows each per evening.
 
 \begin{figure}[!htbp]
 \centering
@@ -1277,36 +1008,34 @@ Feature & Importance & What it captures\\
 \label{sec:limits}
 Test~4 asked whether an attacker who knows these features can close them. Humanizer~v3 added exactly the structure
 they measure: tremor and micro-pauses for step entropy and jerk, corrective sub-movements for turning, and a
-pre-click hover for pre-click motion. \Cref{fig:hv3} and \Cref{tab:humanizer} compare its windows with v2's and with
-the volunteers'. The features changed little. The sampling interval stayed at
-16\,ms against the humans' 11\,ms, peak speed at 0.76 against 2.30\,px/ms, and step entropy at 3.04 against
-4.15\,bits; jerk variability fell only from 0.77 to 0.67 against the humans' 0.02. The median of pre-click motion stayed at zero, which is what our generator produces when it rests on the target during its settle time.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\linewidth]{fig_humanizer_v3.pdf}
-\caption[Humanizer v3 versus v2 versus humans]{Median per-window values of the five most telling features for the
-volunteers (55 windows), humanizer v2 (599, Tests~1--3) and the maximal humanizer v3 (191, Test~4). The added realism of v3 changes the features little.}
-\label{fig:hv3}
-\end{figure}
+pre-click hover for pre-click motion. \Cref{tab:humanizer} compares its windows (Test~4) with v2's (Tests~1--3) and
+with the volunteers'. The features changed little: the sampling interval stayed at 16\,ms against the humans'
+11\,ms, peak speed at 0.76 against 2.30\,px/ms, step entropy at 3.04 against 4.15\,bits, jerk variability fell only
+from 0.77 to 0.67 against 0.02, and the median of pre-click motion stayed at zero against 12.
 
 \begin{table}[!htbp]
 \centering
-\caption{Per-window feature medians: volunteers versus humanizer v2 versus the maximal humanizer v3.}
+\caption{Per-window feature medians: volunteers (55 windows) versus humanizer v2 (599) versus the maximal
+humanizer v3 (191).}
 \label{tab:humanizer}
 \small
 \input{tables/humanizer.tex}
 \end{table}
 
-The features do not share one cause. The sampling interval matches frame-rate dispatch: the headless browser
-delivered pointer events about once per rendered frame, and the agents' median of 16\,ms agrees with one 60\,Hz frame.
-Peak speed is \emph{not} capped by this, because a pointer may travel any distance between frames; the agents' raw
-steps do reach human-like speeds (99th percentile 5.0\,px/ms against 6.4), so the lower 90th percentile more likely
-reflects how the generator distributes slow drift and movement. Pre-click motion, turning and jerk likewise follow from
-generator choices that another attacker might change. We therefore claim only that our own strongest attempt did not
-close these gaps, not that they cannot be closed. Two further limits remain beyond the classifier: typing models the
-gaps between keys but not how long each key is held, and action choice is weighted-random rather than driven by what
-is on screen.
+These residual tells have two different causes.
+(a)~\emph{A structural limit of the browser.} Headless Chromium renders at about 60\,Hz and coalesces pointer
+events to its frames, so dispatch is capped at one move per frame and \code{dt\_median} is locked at about 16\,ms,
+against 11\,ms for the volunteers' physical mice. No generator running in that browser can change this.
+(b)~\emph{Open-loop limitations of our v3 generator.} The frame rate does \emph{not} cap speed, because a pointer
+can travel any distance between frames; the agents' raw steps do reach human-like speeds (99th percentile 5.0
+against 6.4\,px/ms), so the low \code{speed\_p90} reflects conservative scaling of the Fitts duration and velocity
+curve. \code{preclick\_moves\_mean} stays at zero because the script stops dispatching pointer events during its
+settle pause before the press instead of emitting continuous micro-motion. The \code{step\_entropy} and
+\code{jerk\_std} gaps reflect synthetic tremor and noise that differ from the kinematics of a real, closed-loop
+hand. Fixing these generator choices could narrow those specific features, whereas \code{dt\_median} stays
+constrained by headless frame coalescing; we therefore claim only that our own strongest attempt did not close
+these gaps, not that they cannot be closed. Beyond the classifier, typing models the gaps between keys but not how
+long each key is held, and action choice is weighted-random rather than driven by what is on screen.
 
 \section{Transport Layer: TLS JA4}
 A controlled capture of one TLS ClientHello from each browser at the testbed shows that all four browsers captured (local, Browserless, Steel and Hyperbrowser) share the same cipher fingerprint as a real desktop Chrome (cipher hash
@@ -1318,38 +1047,27 @@ non-Chromium device on the same network produced a clearly different fingerprint
 engines and builds, not bots from humans (RQ4), and a well-configured cloud browser blends in at the transport layer.
 
 \section{Discussion: Implications for Defenders}
-Taken together, the results describe where an LLM-driven, human-calibrated agent stands against each layer of a
-typical defence. Content and behaviour rules help little: LLM text rarely repeats, and varied schedules avoid most rules. A behaviour classifier trained on yesterday's bots misses the agents at
-the human false-positive rate. What still works is evidence the agent's operator does not control: the provider's
-browser build and its datacentre address space, and, for behaviour, features such as peak speed, step entropy and pre-click motion, which a defender can exploit once it has collected samples of the attack. A practical defence therefore layers
-(i)~network origin and IP reputation, with the caveat that residential proxies~\cite{mi2019} can remove it;
-(ii)~browser-build consistency checks, which some providers already defeat; (iii)~a behaviour classifier that is
-retrained periodically on suspected automation, using features such as \code{speed\_p90},
-\code{dt\_median}, \code{step\_entropy} and pre-click motion; and (iv)~account-graph and lifecycle signals that this
-study did not test. For an operator choosing a cloud browser, the benchmark suggests that reliability under the
-free-tier concurrency cap and fingerprint quality, rather than page speed, are the differentiators, and that the
-CDP round trip makes interaction-heavy scripts slow regardless of provider.
+Content and behaviour rules help little against these agents: LLM text rarely repeats and varied schedules avoid
+most rules, and a classifier trained on yesterday's bots misses them at the human false-positive rate. What still
+works is evidence the operator does not control---the provider's browser build and datacentre address space---and,
+once samples of the attack exist, behavioural features such as peak speed, step entropy and pre-click motion. A
+practical defence therefore layers (i)~network origin and IP reputation, which residential proxies~\cite{mi2019}
+can remove; (ii)~browser-build consistency checks, which some providers already defeat; (iii)~a behaviour
+classifier retrained periodically on suspected automation; and (iv)~account-graph signals, untested here. For an
+operator, reliability under the free-tier concurrency cap and fingerprint quality, not page speed, differentiate the
+providers.
 
 \section{Threats to Validity}
-\begin{itemize}[leftmargin=1.4em,itemsep=0.1em]
-  \item \textbf{Small human sample.} Three volunteers with usable telemetry, on one site and a small device mix,
-  provide 55 windows. The human feature distributions and the 5\% threshold are therefore not
-  population-representative, and the fitted humanizer profile inherits this narrowness.
-  \item \textbf{Small benchmark samples.} Five or six level-1 registrations per provider are enough to show the
-  cloud--local gap but not to rank cloud providers by latency; server-side timing drift adds noise. The robust
-  Workload~A findings are reliability at connect, concurrency behaviour, fingerprint exposure and egress.
-  \item \textbf{Analysis error found and corrected.} A missing end date leaked Test~2 into v2's training and made
-  per-evening counts cumulative in earlier drafts; corrected values and a Test-1-only replication are reported here.
-  \item \textbf{Known-attack evaluation.} The adaptive v2 was trained on the same humanizer family it was tested on;
-  v3 changed the generator but not the browser, so the result does not prove generalisation to a different
-  input-injection method (for example, OS-level input on a non-headless browser).
-  \item \textbf{Single region and datacentre egress.} The testbed was in Central India and all cloud traffic came
-  from US datacentre addresses; residential-proxy egress, which would weaken the network layer, was not tested.
-  \item \textbf{Free-tier truncation.} Browserbase's monthly browser-hour ran out after Test~2, so its Workload~B and
-  TLS data are thin. All providers were used on free tiers, whose limits may differ from paid plans.
-  \item \textbf{Baseline comparison.} The comparison with Iliou~et~al.\ uses their small test sets; matching their
-  accuracy is a sanity check of the pipeline, not a claim of superiority.
-\end{itemize}
+\emph{Small human sample}: three volunteers with usable telemetry provide 55 windows from one site, so the human
+distributions, the 5\% threshold and the fitted humanizer profile are not population-representative.
+\emph{Small benchmark samples}: five or six level-1 registrations per provider show the cloud--local gap but cannot
+rank providers by latency. \emph{An analysis error, found and corrected}: a missing end date leaked Test~2 into v2's
+training and made earlier per-evening counts cumulative; corrected values and a Test-1-only replication are reported.
+\emph{Known-attack evaluation}: v2 was tested on the humanizer family it was trained on, so generalisation to a
+different input method (for example OS-level input to a headed browser) is unproven. \emph{Region, egress and free
+tiers}: cloud traffic came from US datacentre addresses, residential proxies were not tested, Browserbase's free
+tier ran out after Test~2, and paid plans may behave differently. \emph{Baseline}: matching Iliou~et~al.\ on their
+small test sets is a sanity check, not a claim of superiority.
 
 % ================================================================= CH 6
 \chapter{Conclusions and Future Work}
@@ -1370,8 +1088,8 @@ RQ & Answer & Evidence\\
 \midrule
 RQ1 & Cloud registration is about ten times slower than local (35--42\,s versus 3.3\,s) consistent with CDP round trips of $\approx$0.3\,s; providers do not differ significantly in latency. Reliability under free-tier concurrency separates them; in the main runs all their failures occur at connect. Browserbase and Browserless tie at the top of
 the evaluation matrix. & \Cref{fig:phase,fig:success,fig:matrix}\\
-RQ2 & Yes for behaviour: LLM-driven agents evade the frozen classifier (0.5--3.7\% flagged) and nearly all behaviour rules. Mostly no overall: the provider's fingerprint and datacentre origin still flag 9 of 10. & \Cref{fig:layers,fig:nights}\\
-RQ3 & Peak speed, step entropy, pre-click motion, turning, jerk and sampling interval. Our strongest humanizer did not close them, and a once-retrained detector flags about 99\% of later windows from this agent family. Only the sampling interval is tied to the $\approx$60\,Hz frame rate. & \Cref{tab:importance,fig:hv3}\\
+RQ2 & Yes for behaviour: LLM-driven agents evade the frozen classifier (0.5--3.7\% flagged) and nearly all behaviour rules. Mostly no overall: the provider's fingerprint and datacentre origin still flag 9 of 10. & \Cref{tab:cohort,fig:nights}\\
+RQ3 & Peak speed, step entropy, pre-click motion, turning, jerk and sampling interval; our strongest humanizer did not close them, and a once-retrained detector flags about 99\% of later windows from this agent family. Only the sampling interval is a structural browser limit (headless frame coalescing at $\approx$60\,Hz); the others reflect our generator's open-loop design and could narrow with a better one. & \Cref{tab:importance,tab:humanizer}\\
 RQ4 & No: cloud browsers share real Chrome's TLS cipher fingerprint; JA4 separates browser builds, not bots. &
 TLS capture\\
 \bottomrule
@@ -1380,8 +1098,11 @@ TLS capture\\
 
 The overall conclusion is that a behaviour detector that has never seen an attack is cheap to defeat: a free-tier
 cloud browser, an LLM and input statistics from three volunteers were enough to pass a detector that caught every
-naive bot. The behavioural features identified here are nevertheless informative. They survived every refinement we
-made to our own humanizer, and retraining on samples of these agents recovered detection at about a 5\% held-out human false-positive rate. Whether they transfer to a different humanizer is open. Defences should therefore combine retrained behavioural models with signals the operator cannot easily change:
+naive bot. The behavioural features identified here are nevertheless informative: they survived every refinement we
+made to our own humanizer, and retraining on samples of these agents recovered detection at about a 5\% held-out
+human false-positive rate. Only the sampling interval is fixed by the headless browser's frame coalescing; peak
+speed, pre-click motion, step entropy and jerk stem from our open-loop generator and could narrow with a better
+one, and whether the features transfer to a different humanizer is open. Defences should therefore combine retrained behavioural models with signals the operator cannot easily change:
 network origin, transport and browser-build consistency, and the account graph.
 
 \paragraph{Future work.} (i)~Train the classifier on humans from several sites and devices to address the cross-site
@@ -1389,8 +1110,8 @@ generalisation gap seen on the Iliou data, and enlarge the volunteer pool. (ii)~
 a genuinely different input method, such as OS-level input to a headed browser, to separate ``known humanizer'' from
 ``known channel''. (iii)~Evaluate stealth providers behind residential proxies against the full stack, to measure
 how much of the network layer survives. (iv)~Add HTTP/2 fingerprinting and account-graph and lifecycle features
-(follow structure, account age, cross-account timing). (v)~Repeat the provider benchmark on paid tiers and from a
-client located near the providers' datacentres, to separate network distance from provider performance.
+(follow structure, account age, cross-account timing). (v)~Repeat the benchmark on paid tiers, from a client near
+the providers' datacentres.
 
 % ================================================================= REFERENCES
 \begingroup
