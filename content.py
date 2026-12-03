@@ -3,8 +3,8 @@
 One entry point, get_text(), with two sources:
   "bank" - a built-in compositional generator (used now): thousands of distinct short posts, never
            repeated by any study agent, so the duplicate-text rule (detect.py B4) is not triggered by reuse.
-  "llm"  - Gemini, switched on automatically once the team proxy is in .env (GEMINI_BASE_URL +
-           GEMINI_PROXY_KEY). Config: workload_b.json "content".
+  "llm"  - the Gemini API, switched on automatically once GEMINI_BASE_URL and GEMINI_KEY are in .env.
+           Config: workload_b.json "content".
            Any LLM failure falls back to the bank, logged as source "bank_fallback".
 Every returned text carries its source, so the analysis can compare bank-written and LLM-written days.
 Naive agents do NOT use this module: they keep their 5 canned posts (that repetition is part of the naive design).
@@ -107,12 +107,11 @@ def bank_text(kind, interests=(), rng=None, used=None):
 
 
 # ------------------------------------------------------------------ llm
-# Provider: Gemini, through the team proxy (or directly with GEMINI_API_KEY if gemini_require_proxy is off).
+# Provider: the Gemini API, at the endpoint and key given in .env.
 def llm_provider():
-    if CFG.get("llm", "auto") == "off":                       # "auto" = on when the proxy/key is present
+    if CFG.get("llm", "auto") == "off":                       # "auto" = on when the endpoint and key are set
         return None
-    gemini_ok = _gemini_proxy() or (not CFG.get("gemini_require_proxy", True) and os.getenv("GEMINI_API_KEY"))
-    return "gemini" if gemini_ok else None
+    return "gemini" if _gemini_api() else None
 
 
 def llm_enabled():
@@ -125,16 +124,10 @@ def llm_model(provider="gemini", model=None):
     return CFG.get("llm_models", {}).get(provider) or "gemini-3.5-flash-lite"
 
 
-def _gemini_proxy():
-    """(base_url, key) when the user's own Gemini proxy is configured in .env, else None.
-    With a proxy configured, Gemini calls go ONLY through it: on failure the text bank is used,
-    never a direct Google call (the proxy's own rule)."""
-    url, key = os.getenv("GEMINI_BASE_URL"), os.getenv("GEMINI_PROXY_KEY")
+def _gemini_api():
+    """(base_url, key) for the Gemini API when both are set in .env, else None (then the text bank is used)."""
+    url, key = os.getenv("GEMINI_BASE_URL"), os.getenv("GEMINI_KEY")
     return (url, key) if url and key else None
-
-
-def gemini_route():
-    return "proxy" if _gemini_proxy() else "direct"
 
 
 _clients = {}
@@ -143,14 +136,11 @@ _clients = {}
 def _get_client(provider="gemini"):
     if provider not in _clients:                              # SDK imported lazily: not needed until a key exists
         from google import genai
-        proxy = _gemini_proxy()
-        if proxy:
-            _clients[provider] = genai.Client(api_key=proxy[1], vertexai=False,
-                                              http_options={"base_url": proxy[0], "api_version": "v1beta"})
-        elif CFG.get("gemini_require_proxy", True):
-            raise RuntimeError("gemini_require_proxy is on but GEMINI_BASE_URL/GEMINI_PROXY_KEY are not set")
-        else:
-            _clients[provider] = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        api = _gemini_api()
+        if not api:
+            raise RuntimeError("GEMINI_BASE_URL and GEMINI_KEY are not set")
+        _clients[provider] = genai.Client(api_key=api[1], vertexai=False,
+                                          http_options={"base_url": api[0], "api_version": "v1beta"})
     return _clients[provider]
 
 
@@ -243,7 +233,7 @@ async def get_text(kind, persona, context=None, recent=(), rng=None, timeout_s=N
                                           timeout_s or CFG.get("llm_timeout_s", 20))
             if _h(text) not in _load_used():
                 _mark_used(text)
-                return text, f"llm:{llm_model('gemini', model)}@{gemini_route()}", None
+                return text, f"llm:{llm_model('gemini', model)}", None
             err = "llm repeated an earlier text"
         except Exception as e:
             err = f"{type(e).__name__}: {str(e)[:120]}"

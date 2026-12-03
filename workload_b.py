@@ -18,8 +18,8 @@ Commands (project folder):
 Modes (same daily browser budget, same probe, same provider):
   naive  - fixed schedule shared by all naive agents, fixed 2 s pauses, fill()/click(), 5 canned posts.
   human  - per-agent random visits and burst lengths, log-normal reading pauses, curved mouse paths,
-           per-key typing, varied targets, non-repeating text from content.py (Gemini through the team
-           proxy, text bank as fallback). Each post/reply logs its text_source (bank / llm / bank_fallback).
+           per-key typing, varied targets, non-repeating text from content.py (Gemini API, text bank
+           as fallback). Each post/reply logs its text_source (bank / llm / bank_fallback).
 
 Events -> logs/workload_b.jsonl  (separate from Workload A's logs/benchmark.jsonl)
 """

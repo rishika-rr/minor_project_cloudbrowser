@@ -456,7 +456,7 @@ reply 0.08, follow 0.05, idle 0.05\\
 Input & Playwright \code{fill()} / \code{click()}, fixed 800\,px scroll in 3 steps & \code{humanize.py}: Fitts'-timed
 curved motion, per-key typing, trackpad-style scrolling (\Cref{sec:humanize})\\
 Pause between actions & fixed 2\,s & log-normal, median 2.5\,s, $\sigma=0.6$, clipped to 0.8--8\,s\\
-Text & 5 canned posts and replies (repeats by design) & LLM (Gemini model ``Neon'') through the team's proxy,
+Text & 5 canned posts and replies (repeats by design) & LLM (Gemini model ``Neon'') through the Gemini API,
 text-bank fallback\\
 Daily limits (both) & \multicolumn{2}{l}{2 posts, 3 replies, 3 follows, 15 favourites; 900\,s browser time per
 agent per evening}\\
@@ -697,7 +697,7 @@ personalities & Still flagged 98--99\% by classifiers trained on humanizer-v2 da
 \end{table}
 
 \section{LLM Content System}
-\code{content.py} asks a Gemini model, reached only through the team's HTTPS proxy, for post and reply text in the
+\code{content.py} asks a Gemini model, through the Gemini API, for post and reply text in the
 persona's voice, with a target length from the volunteers' range and the five most recent posts to avoid
 repetition; cost is bounded by an output-token cap and 80 calls a day. Posts are drafted \emph{before} a burst opens
 its browser, so a slow model never consumes browser time. If the LLM fails or repeats itself, a compositional text

@@ -108,7 +108,7 @@
     "_v2_note": "v2 (22 Nov, before Test 1): input from humanize.py; texts sized like volunteers' (shorter), so write_need_s 12; Neon replies measured 10-13 s, so reply timeout 30 s while the agent reads; humanized bursts up to 50 s (under Browserless's 60 s cap); naive unchanged at 45 s."
   },
   "content": {
-    "_note": "llm: auto = Gemini through the user's proxy (GEMINI_BASE_URL + GEMINI_PROXY_KEY in .env; gemini_require_proxy: never a direct Google call), else the text bank. Naive agents never use this.",
+    "_note": "llm: auto = the Gemini API when GEMINI_BASE_URL + GEMINI_KEY are in .env, else the text bank. Naive agents never use this.",
     "llm": "auto",
     "llm_timeout_s": 75,
     "max_chars": 160,
@@ -116,7 +116,6 @@
     "llm_models": {
       "gemini": "gemini-4-neon"
     },
-    "gemini_require_proxy": true,
     "llm_max_output_tokens": 256,
     "llm_max_calls_per_day": 80,
     "llm_max_output_tokens_by_model": {

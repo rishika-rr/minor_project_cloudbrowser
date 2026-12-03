@@ -36,7 +36,7 @@ playwright install chromium
 ```
 
 `.env`: `MASTODON_URL`, `MAILPIT_URL=http://127.0.0.1:8025`, `BROWSERLESS_TOKEN`, `BROWSERBASE_TOKEN`, `STEEL_TOKEN`,
-`HYPERBROWSER_TOKEN`; for LLM text also `GEMINI_BASE_URL` and `GEMINI_PROXY_KEY` (a text bank is used without them).
+`HYPERBROWSER_TOKEN`; for LLM text also `GEMINI_BASE_URL` and `GEMINI_KEY` (Gemini API) (a text bank is used without them).
 
 Mailpit tunnel (keep open during any registration):
 

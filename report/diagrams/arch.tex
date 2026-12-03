@@ -18,7 +18,7 @@
 \node[brow,bw] (api) at (6.45,6.2) {\textbf{Session API} (REST / SDK)\\ create $\cdot$ release};
 \node[brow,bw] (remote) at (6.45,4.8) {\textbf{Remote Chromium}\\ in the provider's datacentre};
 \node[ztitle=cBrow] (tB) at (4.55,7.45) {Cloud browser provider\\[-1pt]{\dsub Browserless $|$ Steel $|$ Browserbase $|$ Hyperbrowser}};
-\node[ext,text width=3.05cm] (llm) at (6.45,9.0) {\textbf{External LLM API}\\ Gemini via the team's proxy};
+\node[ext,text width=3.05cm] (llm) at (6.45,9.0) {\textbf{External LLM API}\\ Gemini API};
 % ------------------------------------------------------------------ Azure VM
 \node[srv,vl,minimum height=3.4cm] (caddy) at (10.55,5.4) {\textbf{Caddy} reverse proxy\\ automatic TLS\\[3pt]
   routes:\\ \fn{/} $\rightarrow$ Mastodon\\ \fn{/\_probe/*} $\rightarrow$ probe page\\ \fn{/\_collect/*} $\rightarrow$ collector\\[3pt]

@@ -18,7 +18,7 @@ CODE="harness.py providers.py workload_b.py content.py humanize.py fit_profile.p
 echo "== 1. code + config: $CODE"
 [ "$DRY" = "--dry-run" ] || tar -cz $CODE | "${SSH[@]}" "cd ~/cbtestbed && tar -xz && chmod 600 config/agents.json && sudo install -m 644 server/probe/recorder.js server/probe/recorder.user.js /var/www/cbprobe/"
 
-echo "== 2. .env (proxy settings, provider tokens), merged: VM-only lines are kept"
+echo "== 2. .env (Gemini API settings, provider tokens), merged: VM-only lines are kept"
 if [ "$DRY" != "--dry-run" ]; then
   "${SSH[@]}" "cat ~/cbtestbed/.env" > .env.vm.tmp
   python - <<'EOF'
@@ -48,7 +48,7 @@ echo "   uploading: ${MISSING:-none}"
 if [ -n "$MISSING" ] && [ "$DRY" != "--dry-run" ]; then tar -cz $MISSING | "${SSH[@]}" "cd ~/cbtestbed && tar -xz"; fi
 [ "$DRY" = "--dry-run" ] && { echo "(dry run: nothing changed)"; exit 0; }
 
-echo "== 4. packages (google-genai for Gemini via the proxy)"
+echo "== 4. packages (google-genai for the Gemini API)"
 "${SSH[@]}" "cd ~/cbtestbed && .venv/bin/pip install -q -r requirements.txt"
 
 echo "== 5. log the new agents in, each through its own cloud browser"
@@ -57,10 +57,10 @@ import json; a=json.load(open('config/agents.json')); m='''$MISSING'''.split()
 print(' '.join(k for k,v in a.items() if f'state/{v[\"username\"]}.json' in m))")
 [ -n "$NEWIDS" ] && "${SSH[@]}" "cd ~/cbtestbed && nice -n 10 .venv/bin/python workload_b.py login --agent $NEWIDS 2>&1 | grep -E 'session_ok|session_lost|login|burst_error' | cut -c1-160"
 
-echo "== 6. checks: proxy reachable from the VM, tonight's schedule"
+echo "== 6. checks: Gemini API configured on the VM, tonight's schedule"
 "${SSH[@]}" "cd ~/cbtestbed && .venv/bin/python -c \"
 from dotenv import load_dotenv; load_dotenv()
-import content as C; print('llm provider:', C.llm_provider(), C.gemini_route(), C.llm_model('gemini'))\" && .venv/bin/python workload_b.py day --modes naive human --dry-run | head -1"
+import content as C; print('llm provider:', C.llm_provider(), C.llm_model('gemini'))\" && .venv/bin/python workload_b.py day --modes naive human --dry-run | head -1"
 
 [ -n "${NOCRON:-}" ] && { echo "== 7. cron: skipped (NOCRON set)"; exit 0; }
 echo "== 7. cron: modes [$MODES], 19:30 IST (14:00 UTC), 120-minute window"
