@@ -4,7 +4,6 @@ requests
 browserbase
 steel-sdk
 hyperbrowser
-anthropic
 google-genai
 # analysis
 numpy

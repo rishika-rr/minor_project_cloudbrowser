@@ -3,8 +3,8 @@
 One entry point, get_text(), with two sources:
   "bank" - a built-in compositional generator (used now): thousands of distinct short posts, never
            repeated by any study agent, so the duplicate-text rule (detect.py B4) is not triggered by reuse.
-  "llm"  - an LLM, switched on automatically once a key is in .env: GEMINI_API_KEY (Gemini, preferred) or
-           ANTHROPIC_API_KEY (Claude). Config: workload_b.json "content". Always the provider's own endpoint.
+  "llm"  - Gemini, switched on automatically once the team proxy is in .env (GEMINI_BASE_URL +
+           GEMINI_PROXY_KEY). Config: workload_b.json "content".
            Any LLM failure falls back to the bank, logged as source "bank_fallback".
 Every returned text carries its source, so the analysis can compare bank-written and LLM-written days.
 Naive agents do NOT use this module: they keep their 5 canned posts (that repetition is part of the naive design).
@@ -107,30 +107,22 @@ def bank_text(kind, interests=(), rng=None, used=None):
 
 
 # ------------------------------------------------------------------ llm
-# Provider: config "llm_provider" = "auto" (Gemini if GEMINI_API_KEY is set, else Claude if ANTHROPIC_API_KEY
-# is set), or "gemini" / "anthropic". Both call the provider's own endpoint with the user's own key.
+# Provider: Gemini, through the team proxy (or directly with GEMINI_API_KEY if gemini_require_proxy is off).
 def llm_provider():
-    mode = CFG.get("llm", "auto")                             # "auto" = on when a key is present, "off"
-    if mode == "off":
+    if CFG.get("llm", "auto") == "off":                       # "auto" = on when the proxy/key is present
         return None
-    want = CFG.get("llm_provider", "auto")
     gemini_ok = _gemini_proxy() or (not CFG.get("gemini_require_proxy", True) and os.getenv("GEMINI_API_KEY"))
-    if want in ("auto", "gemini") and gemini_ok:
-        return "gemini"
-    if want in ("auto", "anthropic") and os.getenv("ANTHROPIC_API_KEY"):
-        return "anthropic"
-    return None
+    return "gemini" if gemini_ok else None
 
 
 def llm_enabled():
     return llm_provider() is not None
 
 
-def llm_model(provider, model=None):
+def llm_model(provider="gemini", model=None):
     if model:
         return model
-    return CFG.get("llm_models", {}).get(provider) or {"gemini": "gemini-3.5-flash-lite",
-                                                       "anthropic": "claude-opus-5-5"}[provider]
+    return CFG.get("llm_models", {}).get(provider) or "gemini-3.5-flash-lite"
 
 
 def _gemini_proxy():
@@ -148,21 +140,17 @@ def gemini_route():
 _clients = {}
 
 
-def _get_client(provider):
-    if provider not in _clients:                              # SDKs imported lazily: not needed until a key exists
-        if provider == "gemini":
-            from google import genai
-            proxy = _gemini_proxy()
-            if proxy:
-                _clients[provider] = genai.Client(api_key=proxy[1], vertexai=False,
-                                                  http_options={"base_url": proxy[0], "api_version": "v1beta"})
-            elif CFG.get("gemini_require_proxy", True):
-                raise RuntimeError("gemini_require_proxy is on but GEMINI_BASE_URL/GEMINI_PROXY_KEY are not set")
-            else:
-                _clients[provider] = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+def _get_client(provider="gemini"):
+    if provider not in _clients:                              # SDK imported lazily: not needed until a key exists
+        from google import genai
+        proxy = _gemini_proxy()
+        if proxy:
+            _clients[provider] = genai.Client(api_key=proxy[1], vertexai=False,
+                                              http_options={"base_url": proxy[0], "api_version": "v1beta"})
+        elif CFG.get("gemini_require_proxy", True):
+            raise RuntimeError("gemini_require_proxy is on but GEMINI_BASE_URL/GEMINI_PROXY_KEY are not set")
         else:
-            import anthropic
-            _clients[provider] = anthropic.AsyncAnthropic(timeout=CFG.get("llm_timeout_s", 20), max_retries=1)
+            _clients[provider] = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     return _clients[provider]
 
 
@@ -234,28 +222,11 @@ def _record_usage(model, inp, out, think):
     USAGE_PATH.write_text(json.dumps(u, indent=1))
 
 
-async def _anthropic(ask):
-    resp = await _get_client("anthropic").beta.messages.create(
-        model=llm_model("anthropic"),
-        max_tokens=1024,
-        output_config={"effort": CFG.get("llm_effort", "low")},
-        betas=["server-side-fallback-2026-07-01"],
-        extra_body={"fallbacks": "default"},                  # retry on a fallback model if a request is refused
-                                                              # (extra_body: older SDKs have no `fallbacks` arg)
-        system=SYSTEM.format(max=MAX_CHARS),
-        messages=[{"role": "user", "content": ask}],
-    )
-    if resp.stop_reason == "refusal":
-        raise RuntimeError("llm refusal")
-    return " ".join(b.text for b in resp.content if b.type == "text")
-
-
 async def llm_text(kind, persona, context=None, recent=(), model=None):
-    provider = llm_provider()
     ask = _ask(kind, persona, context, recent)
-    text = (await (_gemini(ask, model) if provider == "gemini" else _anthropic(ask))).strip().strip('"')
+    text = (await _gemini(ask, model)).strip().strip('"')
     if not text:
-        raise RuntimeError(f"empty {provider} text")
+        raise RuntimeError("empty gemini text")
     return text[:MAX_CHARS]
 
 
@@ -272,9 +243,7 @@ async def get_text(kind, persona, context=None, recent=(), rng=None, timeout_s=N
                                           timeout_s or CFG.get("llm_timeout_s", 20))
             if _h(text) not in _load_used():
                 _mark_used(text)
-                prov = llm_provider()
-                route = f"@{gemini_route()}" if prov == "gemini" else ""
-                return text, f"llm:{llm_model(prov, model if prov == 'gemini' else None)}{route}", None
+                return text, f"llm:{llm_model('gemini', model)}@{gemini_route()}", None
             err = "llm repeated an earlier text"
         except Exception as e:
             err = f"{type(e).__name__}: {str(e)[:120]}"
